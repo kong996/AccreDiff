@@ -2,6 +2,13 @@
 
 All notable changes to AccreDiff are documented here.
 
+## v1.0.1 - 2026-12-14
+
+- Sum reservoir masses once per merger and fit main-branch growth against final snapshot mass.
+- Use 100 midpoint steps for basal pressure and retain the 9.31 mass conversion and 0.6 local pressure factor.
+- Correct the EDACM grazing threshold and sulfur partitioning calculations.
+- Align example units, composition plots and classification labels. Refresh the benchmark and Quickstart outputs.
+
 ## v1.0.0 - 2026-07-26
 
 ### Added

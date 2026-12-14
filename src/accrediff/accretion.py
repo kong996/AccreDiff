@@ -4,6 +4,7 @@ import numpy as np # type: ignore
 from scipy.optimize import curve_fit # type: ignore
 import contextlib
 import io
+from .constant import EARTH_TO_MARS_MASS
 from .utils import normalize_max
 from .differentiation import equil_pressure, P_to_T
 from .melt_model import MeltScalingModel
@@ -254,7 +255,8 @@ class ImpactEventProcessor:
         """
         对df_CE中的'global'事件进行冲击模型计算，并更新相关small事件的属性。
         参数:
-            duration: 时间窗口（Myr），默认±5 Myr
+            duration: 撞击后窗口长度（Myr），默认 5，含起止时刻。
+            仅更新同一靶体的 small 事件。窗口重叠时，按输入行序首次匹配的触发事件优先。
         返回:
             df_CE: 更新后的DataFrame
         """
@@ -262,7 +264,7 @@ class ImpactEventProcessor:
         for i in Global_index:
             Mass, Impact_ratio = self.df_CE.loc[i, ['Mass', 'Impact ratio']].values
             impact = MeltScalingModel(
-                Mtotal=9.31 * Mass, # M_Earth = 9.31 M_Mars
+                Mtotal=EARTH_TO_MARS_MASS * Mass,
                 gamma=Impact_ratio,
                 vel=1.0,
                 entropy0=1100,
@@ -280,13 +282,6 @@ class ImpactEventProcessor:
                 (self.df_CE['Time'].between(Timing, Timing + duration)) &
                 (self.df_CE['events'] == 'small')
             )
-            '''
-            mask = (
-                (self.df_CE['target_id'] == self.df_CE.loc[i, 'target_id']) &
-                (self.df_CE['Time'].between(Timing - duration, Timing + duration)) &
-                (self.df_CE['events'] == 'small')
-            )
-            '''
             self.df_CE.loc[mask, 'events'] = 'global'
             self.df_CE.loc[mask, 'P_equil'] = P_Global
             self.df_CE.loc[mask, 'T_equil'] = P_to_T(P_Global)
@@ -300,7 +295,8 @@ class ImpactEventProcessor:
 #**************************************************************************************************************************************
 def update_partial_melting_process(df_CE, Mtotal=0.1, ratio=[0.1, 0.5], events='partial' ,P_ratio=0.6):
     """
-    标记满足条件的事件为'partial'，并计算其P_equil和T_equil
+    标记满足条件的事件为'partial'，并计算其P_equil和T_equil。
+    P_ratio 为局部熔池底压缩放因子，基准值为 0.6，不改变地幔熔融比例。
     """
     # 满足条件[Mass>=0.1, 0.1<=Impact ratio<0.5的标记为'partial'
     df_CE.loc[(df_CE['Mass'] >= Mtotal) & (df_CE['Impact ratio'] >= ratio[0]) & (df_CE['Impact ratio'] < ratio[1]), 'events'] = events
@@ -308,7 +304,7 @@ def update_partial_melting_process(df_CE, Mtotal=0.1, ratio=[0.1, 0.5], events='
     for i in Partial_index:
         Mass, Impact_ratio = df_CE.loc[i, ['Mass', 'Impact ratio']].values
         impact = MeltScalingModel(
-            Mtotal=9.31 * Mass, # M_Earth = 9.31 M_Mars
+            Mtotal=EARTH_TO_MARS_MASS * Mass,
             gamma=Impact_ratio,
             vel=1.0,
             entropy0=1100,

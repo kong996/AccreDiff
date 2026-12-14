@@ -4,6 +4,8 @@ import scipy.optimize as op
 from scipy.interpolate import interp1d
 import os
 
+from .constant import M_MARS_KG
+
 
 # TODO - error with vlarge is not quite right
 # magma ocean depth is fixed at psi = 0
@@ -11,7 +13,7 @@ import os
 class MeltScalingModel:
 
     def __init__(self, Mtotal=2.0, gamma=0.5, vel=2.0, entropy0=1100, impact_angle=90):
-        self.Mmar = 6.4171e23  # mass of Mars
+        self.Mmar = M_MARS_KG  # mass of Mars
         self.R0 = 1.5717e6  # impactor radius
         self.M0 = 6.39e22  # scaling coefficient
         self.a0 = 0.3412  # planetary mass-radius relationship
@@ -175,31 +177,32 @@ class MeltScalingModel:
 
         return u, P, rr / r, Rt
 
-    # compute pressure at radius = Rmelt
     def __compute_pressure(self, Mt, Rmelt):
+        """Return pressure in GPa at base radius Rmelt (fraction of radius)."""
+        if not 0.0 <= Rmelt <= 1.0:
+            raise ValueError("Rmelt must be a radius fraction in [0, 1]")
+        if Rmelt == 1.0:
+            return 0.0
+
         Rt = self.__radius(Mt)
-        Rmelt = Rmelt * Rt
-
-        if Rmelt == 1.0:
-            return 0.0
-
-        dr = (Rt - Rmelt) / 100.0
-
-
+        n_steps = 100
+        dr = (Rt - Rmelt * Rt) / n_steps
         P = 0.0
-        r = Rt
-        Mass = Mt
+        mass = Mt
 
-        while (r > Rmelt):
+        # Integrate inward. Advance both pressure and enclosed mass using
+        # the same midpoint state, with no floating-point stopping condition.
+        for i in range(n_steps):
+            r = Rt - i * dr
             rho = self.__compute_density(P)
-            P = P + rho * self.GG * Mass / r ** 2.0 * dr
-            Mass = Mass - 4 * np.pi * rho * r ** 2.0 * dr
-            r = r - dr
+            r_mid = r - 0.5 * dr
+            P_mid = P + 0.5 * dr * rho * self.GG * mass / r**2
+            mass_mid = mass - 0.5 * dr * 4 * np.pi * rho * r**2
+            rho_mid = self.__compute_density(P_mid)
+            P += dr * rho_mid * self.GG * mass_mid / r_mid**2
+            mass -= dr * 4 * np.pi * rho_mid * r_mid**2
 
-        if Rmelt == 1.0:
-            return 0.0
-        else:
-            return P * 1e-9
+        return P * 1e-9
 
     # compute core radius
     def __compute_coreradius(self, Mt):

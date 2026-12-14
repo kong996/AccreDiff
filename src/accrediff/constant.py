@@ -1,5 +1,10 @@
 # accrediff/constant.py
 import numpy as np # type: ignore
+# MeltScalingModel takes masses in Mars units. Keep benchmark rounding.
+M_EARTH_KG = 5.9722e24
+M_MARS_KG = 6.4171e23
+EARTH_TO_MARS_MASS = round(M_EARTH_KG / M_MARS_KG, 2)
+
 ME = 3.003e-6 # earth mass in solar masses
 Mars_ME = 0.11 # Mars mass in earth mass (McDonough, 2025)
 #**************************************************************************************************************************************

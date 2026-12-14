@@ -198,7 +198,7 @@ def test_boujibar_function_returns_molar_coefficient():
     log_cs = -5.704 + 3.15 * 0.20 + 2.65 * 0.05 + 0.12 * 0.40
     lsi = math.log10(1.0 - w_si)
     log_d_weight = (
-        math.log10(w_feo)
+        math.log10(100.0 * w_feo)
         - log_cs
         + 405 / 2500.0
         + 136 * 20.0 / 2500.0

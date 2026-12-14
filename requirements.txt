@@ -1,5 +1,5 @@
 # AccreDiff - Python dependencies
-# Python >= 3.8
+# Python >= 3.10
 
 # Core scientific computing
 numpy>=1.21.0
@@ -7,6 +7,7 @@ scipy>=1.7.0
 
 # Data handling
 pandas>=1.3.0
+openpyxl>=3.0
 
 # Visualization
 matplotlib>=3.4.0
@@ -21,3 +22,4 @@ ipywidgets>=7.6.0
 
 # Progress bar (for long-running simulations)
 tqdm>=4.62.0
+seaborn
