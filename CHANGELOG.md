@@ -2,7 +2,7 @@
 
 All notable changes to AccreDiff are documented here.
 
-## v1.0.1 - 2026-12-14
+## v1.0.1 - 2026-12-15
 
 - Sum reservoir masses once per merger and fit main-branch growth against final snapshot mass.
 - Use 100 midpoint steps for basal pressure and retain the 9.31 mass conversion and 0.6 local pressure factor.
