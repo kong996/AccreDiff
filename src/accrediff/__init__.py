@@ -108,7 +108,10 @@ from .gas_migration import (
 from .plotting import (
     plot_IW_heatmap,
 )
+from .AMDProcessor import AMDProcessor, PlanetarySystem
+
 __all__ = [
+    "AMDProcessor", "PlanetarySystem",
     "__version__",
     "__author__",
     "__email__",
