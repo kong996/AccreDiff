@@ -83,3 +83,12 @@ def test_no_sulfur_and_strict_failure(bodies, monkeypatch):
     monkeypatch.setattr(ForwardKDOSolverSulfur, "solve_x_for_KD_O", reject)
     with pytest.raises(ad.OxygenKDNotReachableError):
         process_history(bodies, events()[:1], participation=fractions)
+
+
+@pytest.mark.parametrize("name", ["Earth", "Mars"])
+def test_mgo_reference_is_not_a_whole_body_inventory(name):
+    c = ad.constants
+    mantle, core, bulk = [getattr(c, name + suffix) for suffix in ("_mantle", "_core", "_bulk_mg")]
+    mgo = mantle["MgO"]*mantle["mantle"]/(c.Elements["Mg"]+c.Elements["O"])
+    assert bulk["S_met"] == pytest.approx(core["S"]*core["core"]/c.Elements["S"]/mgo, rel=1e-12)
+    assert c.EARTH_TO_MARS_MASS == 9.31

@@ -91,3 +91,11 @@ def test_missing_time_strict(tmp_path):
     assert system.calculate_amd(require_data=True) == 0.
     with pytest.raises(ValueError):
         system.calculate_amd(time_point=1, require_data=True)
+
+
+def test_malformed_data_and_time(tmp_path):
+    f = tmp_path / "invalid"
+    for line in ["0 1 1", "inf 1 1 0 0 0 0 0 0 0 1 0"]:
+        f.write_text(line)
+        with pytest.raises(ValueError):
+            PlanetarySystem(f)

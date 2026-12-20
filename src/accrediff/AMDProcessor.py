@@ -23,6 +23,9 @@ class PlanetarySystem:
         if table.shape[1] != 12 or table.isna().any().any():
             raise ValueError("Expected 12 complete columns per orbital row")
         table.columns = ['t', 'i', 'a', 'e', 'inc', 'Omega', 'w', 'T', 'E', 'M', 'm', 'r']
+        table = table.astype(float)
+        if not np.isfinite(table["t"]).all():
+            raise ValueError("Non-finite orbital time")
         self._raw_planet_data = table
         self.planet_data = self._filter_rows(self._raw_planet_data, self.skip_rows, self.limit_rows)
 
