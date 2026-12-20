@@ -44,7 +44,7 @@ from earlier runs; regenerate results for the selected configuration.
 
 ## Modules and units
 
-- `src/accrediff/gas_drag_type1_model.py` provides the reusable comparison
+- `gas_drag_type1_model.py` provides the reusable comparison
   configuration and factory, built on `accrediff.gas_migration`.
 - `paper_fig2_disk.py`, `paper_fig2_drag.py`, and `paper_fig2_orbit_average.py`
   implement the example disk adapters, drag conventions, and orbit averaging.

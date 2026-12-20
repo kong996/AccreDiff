@@ -1216,3 +1216,20 @@ def test_unreachable_oxygen_error_reports_search_budget():
             1e-20,
             grid_N=200,
         )
+
+
+@pytest.mark.parametrize("inventory", [
+    {"S": .3}, {"S_met": .1, "S_sil": .2},
+    {"S_met": .1, "S_sil": .2, "S": .3},
+])
+def test_inventory_representations(inventory):
+    assert sulfur_params_from_composition(inventory, P=5, T=2000).S_t == pytest.approx(.3)
+
+
+@pytest.mark.parametrize("inventory", [
+    {"S": .1, "S_met": .2, "S_sil": .3}, {"S": 0., "S_met": 1e-20},
+    {"S": .1, "S_sil": -.1}, {"S": 0., "S_met": float("nan")},
+])
+def test_inventory_conflict(inventory):
+    with pytest.raises(ValueError):
+        sulfur_params_from_composition(inventory, P=5, T=2000)

@@ -219,7 +219,7 @@ def classify_edacm_outcomes(
     outcome_id[v_impact < v_escape_oblique] = CollisionOutcome.PERFECT_MERGER
 
     # Grazing geometry.
-    b_crit = r_projectile / (r_target + r_projectile)
+    b_crit = r_target / (r_target + r_projectile)
     grazing = impact_parameter >= b_crit
 
     # Catastrophic disruption threshold.

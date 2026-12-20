@@ -1,5 +1,7 @@
 # AccreDiff
 
+**Local stable baseline 1.1.0** · [Development and validation](docs/integration.md). The GMD instructions below describe the archived v1.0.1 tag.
+
 AccreDiff is an open-source Python framework for coupling N-body accretion
 histories with multi-stage core-mantle differentiation calculations for
 terrestrial planet formation.
@@ -7,7 +9,7 @@ terrestrial planet formation.
 The project is developed as a reproducible model-workflow package for the GMD
 model-description paper:
 
-> AccreDiff v1.0.0: a modular framework for coupling planetary accretion and
+> AccreDiff v1.0: a modular framework for coupling planetary accretion and
 > core-mantle differentiation
 
 ## Main Capabilities
@@ -37,7 +39,7 @@ AccreDiff requires Python 3.10 or later.
 Clone the repository:
 
 ```bash
-git clone https://github.com/kong996/AccreDiff.git
+git clone --branch v1.0.1 --depth 1 https://github.com/kong996/AccreDiff.git
 cd AccreDiff
 ```
 
@@ -83,7 +85,7 @@ python -c "import accrediff as ad; print(ad.__version__)"
 For the GMD release described in the paper, this should print:
 
 ```text
-1.0.0
+1.0.1
 ```
 
 ## Project Structure
@@ -162,7 +164,7 @@ For complete workflows, use the notebooks in `examples/quickstart/`.
 
 ## Extension Modules
 
-AccreDiff v1.0.0 includes prototype extension modules that demonstrate the
+AccreDiff v1.0.1 includes prototype extension modules that demonstrate the
 intended modular interface:
 
 - `src/accrediff/gas_migration.py`: Python-side gas-disk migration and torque
@@ -183,28 +185,10 @@ If you use AccreDiff, please cite the archived software release and the
 accompanying GMD model-description paper. Citation metadata are provided in
 `CITATION.cff`.
 
-After creating the GitHub release and Zenodo archive, cite the exact archived
-version, for example:
-
-```text
-Kong, Z.: AccreDiff v1.0.0: a modular framework for coupling planetary
-accretion and core-mantle differentiation, Zenodo [code],
-https://doi.org/10.5281/zenodo.XXXXXXX, 2026.
-```
-
-## GMD Release Checklist
-
-Before submitting the GMD discussion paper, the release should be frozen and
-archived:
-
-1. Confirm that `pyproject.toml` and `accrediff.__version__` both report
-   `1.0.0`.
-2. Run `python -m pytest -q`.
-3. Run `python -m build --sdist --wheel`.
-4. Create a GitHub release tagged `v1.0.0`.
-5. Archive the release on Zenodo and obtain a DOI.
-6. Add the Zenodo DOI to the manuscript code-availability section and, if
-   desired, to `CITATION.cff`.
+For the revised benchmark, cite the v1.0.1 archive linked from the
+[release page](https://github.com/kong996/AccreDiff/releases/tag/v1.0.1).
+For the original v1.0.0 archive,
+see https://doi.org/10.5281/zenodo.21591696.
 
 ## License
 
@@ -216,3 +200,14 @@ AccreDiff draws on methods and parameterizations from planetary accretion,
 metal-silicate partitioning, impact physics, and cosmochemical reservoir
 studies. Key scientific references are discussed in the accompanying GMD
 manuscript and in the example notebooks.
+
+### Impact pressure settings in this revision
+
+The benchmark converts Earth masses to Mars masses using the ratio of
+`M_EARTH_KG` to `M_MARS_KG`, rounded to 9.31. The melt model integrates
+pressure and enclosed mass inward with 100 explicit midpoint steps.
+For local melt pools, `update_partial_melting_process(df)` uses 0.6 times
+the basal pressure. Pass `P_ratio=0.7` to select the pressure factor
+used in the companion study (Kong et al., 2026). This option alone does
+not reproduce the entire study. It leaves the melt fraction, participating
+metal fraction and global magma ocean pressure factor unchanged.

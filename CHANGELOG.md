@@ -2,6 +2,25 @@
 
 All notable changes to AccreDiff are documented here.
 
+## v1.1.0 - 2026-12-20
+
+Local stable baseline for trace-element development. The GMD benchmark remains at v1.0.1.
+
+- Expose EarlyComUpdater_S and reject inconsistent total and phase sulfur inputs.
+- Add inventory and equilibration modules with per-element budgets, locked phases, and strict S7 collision histories. A merged impactor cannot be consumed twice.
+- Add Earth and Mars sulfur comparison ratios per mole of mantle MgO.
+- Add AMD diagnostics for bound orbits. Mass normalization retains units.
+- Include the macOS arm64 environment lock and external sulfur replay tool.
+
+The trace-element model, research batch runner and experimental gas drag comparison are outside this release. See [validation instructions](docs/integration.md).
+
+## v1.0.1 - 2026-12-15
+
+- Sum reservoir masses once per merger and fit main-branch growth against final snapshot mass.
+- Use 100 midpoint steps for basal pressure and retain the 9.31 mass conversion and 0.6 local pressure factor.
+- Correct the EDACM grazing threshold and sulfur partitioning calculations.
+- Align example units, composition plots and classification labels. Refresh the benchmark and Quickstart outputs.
+
 ## v1.0.0 - 2026-07-26
 
 ### Added

@@ -6,7 +6,7 @@ models, comparison layer, diagnostics, and a factory function.
 from dataclasses import dataclass
 import numpy as np
 
-from .gas_migration import Gas_ModelConfig, Gas_build_model
+from accrediff.gas_migration import Gas_ModelConfig, Gas_build_model
 
 __all__ = [
     "ComparisonConfig",

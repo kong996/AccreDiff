@@ -1,6 +1,6 @@
 # accrediff/__init__.py
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __author__ = "Zhihui Kong"
 __email__ = "kongzh0508@163.com"
 
@@ -108,12 +108,10 @@ from .gas_migration import (
 from .plotting import (
     plot_IW_heatmap,
 )
+from .AMDProcessor import AMDProcessor, PlanetarySystem
 
-# --- Angular Momentum Deficit (AMD) ---
-from .AMDProcessor import (
-    AMDProcessor, PlanetarySystem
-)
 __all__ = [
+    "AMDProcessor", "PlanetarySystem",
     "__version__",
     "__author__",
     "__email__",
@@ -201,7 +199,4 @@ __all__ = [
     # "images_to_video",
     # plotting
     "plot_IW_heatmap",
-    # AMDProcessor
-    "AMDProcessor",
-    "PlanetarySystem",
 ]
