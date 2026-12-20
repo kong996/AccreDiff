@@ -90,3 +90,6 @@ trace_test/
 ####################################
 *.whl
 *.tar.gz
+
+# Local AccreDiff development prefix
+/.integration/
