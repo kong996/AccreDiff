@@ -1,6 +1,6 @@
 # AccreDiff
 
-**Integration build 1.1.0.dev0** · [Development and validation](docs/integration.md). The GMD instructions below describe the archived v1.0.1 tag.
+**Local stable baseline 1.1.0** · [Development and validation](docs/integration.md). The GMD instructions below describe the archived v1.0.1 tag.
 
 AccreDiff is an open-source Python framework for coupling N-body accretion
 histories with multi-stage core-mantle differentiation calculations for

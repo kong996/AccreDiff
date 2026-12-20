@@ -1,6 +1,6 @@
-# AccreDiff 1.1.0.dev0
+# AccreDiff 1.1.0
 
-This integration branch starts at GMD v1.0.1 (16859ba). It selectively ports features from main (7136330). Use the v1.0.1 tag for the revised paper. Its data, pressure integration, growth calculations, gas migration and EDACM classification are unchanged. The citation and Zenodo metadata refer to the archived benchmark.
+This integration branch starts at GMD v1.0.1 (16859ba). It selectively ports features from main (7136330). Use the v1.0.1 tag for the revised paper. Its data, pressure integration, growth calculations, gas migration and EDACM classification are unchanged. The local v1.1.0 tag has no published DOI. The GMD benchmark remains archived at https://doi.org/10.5281/zenodo.25219046.
 
 ## Build and test
 

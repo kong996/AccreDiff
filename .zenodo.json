@@ -1,6 +1,6 @@
 {
-  "title": "AccreDiff v1.0.1: a modular framework for coupling planetary accretion and core-mantle differentiation",
-  "version": "v1.0.1",
+  "title": "AccreDiff v1.1.0: a modular framework for coupling planetary accretion and core-mantle differentiation",
+  "version": "v1.1.0",
   "upload_type": "software",
   "description": "AccreDiff is a Python framework for coupling N-body accretion histories with event-by-event core-mantle differentiation calculations for terrestrial planet formation.",
   "creators": [
