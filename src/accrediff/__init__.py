@@ -1,6 +1,6 @@
 # accrediff/__init__.py
 
-__version__ = "1.0.1"
+__version__ = "1.1.0.dev0"
 __author__ = "Zhihui Kong"
 __email__ = "kongzh0508@163.com"
 
@@ -79,6 +79,7 @@ from .differentiation_sulfur import (
     sulfur_model_for_event,
     sulfur_params_from_composition,
     SulfurDifferentiationEventDriver,
+    EarlyComUpdater_S,
 )
 
 # --- Melt scaling (Nakajima et al. 2021 style) ---
@@ -172,6 +173,7 @@ __all__ = [
     "sulfur_model_for_event",
     "sulfur_params_from_composition",
     "SulfurDifferentiationEventDriver",
+    "EarlyComUpdater_S",
     # gas migration
     "Gas_ModelConfig",
     "Gas_UnitSystem",

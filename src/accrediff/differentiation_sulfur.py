@@ -3618,11 +3618,16 @@ def sulfur_params_from_composition(
     ni, nio = value("Ni"), value("NiO")
     si, sio2 = value("Si"), value("SiO2")
     oxygen = value("O")
-    sulfur_total = (
-        value("S")
-        if "S" in composition
-        else value("S_sil") + value("S_met")
-    )
+    sulfur_total = value("S_sil") + value("S_met")
+    if not math.isfinite(sulfur_total):
+        raise ValueError("Non-finite sulfur inventory")
+    if "S" in composition:
+        total = value("S")
+        if "S_sil" in composition or "S_met" in composition:
+            if not math.isclose(total, sulfur_total, rel_tol=1e-10, abs_tol=0.0):
+                raise ValueError("Inconsistent sulfur inventory: S != S_sil + S_met")
+        else:
+            sulfur_total = total
     oxygen_loss = (
         fe + ni + 2.0 * si - oxygen
         if O_L is None
