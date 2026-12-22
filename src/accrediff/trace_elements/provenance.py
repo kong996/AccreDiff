@@ -40,7 +40,7 @@ class Transfer:
         )
 
 
-def versions(history, goal):
+def versions(history, goal, *, complete=True):
     """Resolve reused carrier IDs to single-use state keys in causal order."""
     active = {}
     links = []
@@ -62,7 +62,7 @@ def versions(history, goal):
                 raise ValueError("unsupported merger or inactive parent")
             links.append((active.pop(r.target), active.pop(r.impactor)))
         active[r.target] = r.key
-    if set(active) != {goal}:
+    if complete and set(active) != {goal}:
         raise ValueError("incomplete history")
     return history.assign(parents=links)
 
@@ -210,7 +210,23 @@ def validate_sources(frame, expected=None):
 def metrics(frame, by=(), *, expected=None):
     """One snapshot, one target and one element. Sum amounts before division."""
     keys = ["goal", "element", "snapshot", "status", "simulation", "composition"]
-    keys.extend(k for k in ("model", "run", "state_key") if k in frame)
+    keys.extend(
+        k
+        for k in (
+            "model",
+            "model_version",
+            "run",
+            "experiment_id",
+            "state_key",
+            "oxygen_floor_history",
+        )
+        if k in frame
+    )
+    if "experiment_id" in frame and (
+        frame.experiment_id.isna().any()
+        or frame.experiment_id.astype(str).str.strip().eq("").any()
+    ):
+        raise ValueError("missing experiment identity")
     if frame[keys].drop_duplicates().shape[0] != 1:
         raise ValueError("mixed populations")
     validate_sources(frame, expected)
@@ -220,6 +236,9 @@ def metrics(frame, by=(), *, expected=None):
         out = frame.groupby(list(by), dropna=False, as_index=False)[cols].sum(
             min_count=1
         )
+        for field in ("experiment_id", "oxygen_floor_history"):
+            if field in frame:
+                out[field] = frame[field].iloc[0]
     for col, name in zip(cols, ("mass", "bulk", "core", "mantle"), strict=True):
         total = out[col].sum(min_count=1)
         out[name + "_share"] = out[col] / total if total else float("nan")

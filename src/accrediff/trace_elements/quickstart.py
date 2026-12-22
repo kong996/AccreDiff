@@ -1,6 +1,6 @@
 """Replay the validated Quickstart 03 + 05 inputs, using 06 only as an oracle."""
 
-from math import fsum
+from math import fsum, isfinite
 from pathlib import Path
 
 import pandas as pd
@@ -52,7 +52,7 @@ def endmembers(tables, docs):
     return result
 
 
-def solve(a, b, u, v, p, t, global_k=None):
+def solve(a, b, u, v, p, t, global_k=None, *, kd=None):
     """Native normalized amounts times Earth masses, as in 06."""
     # Keep 06 multiplication order for global impacts (x*k)*0.05.
     q = {}
@@ -66,7 +66,8 @@ def solve(a, b, u, v, p, t, global_k=None):
                 (x * v if global_k is None else x * global_k * 0.05) + y,
                 x * (1 - v),
             )
-    kd = KDCalculator()
+    if kd is None:
+        kd = KDCalculator()
     params = KD_Params(
         q["FeO"] + q["Fe"],
         q["NiO"] + q["Ni"],
@@ -105,7 +106,15 @@ def _step(key, bulk, local, budget, p, t, **options):
     state, info = evolve(
         key, budget, local, p, t, core / total, other, development=True, **options
     )
+    # Reconstruct the actual denominator before the native absolute floor.
+    # Keep the original phase amounts for reference replay, including failures.
+    metal = fsum(local[k] for k in CORE)
+    silicate = fsum(local[k] for k in MANTLE) + local["Al2O3"]
+    x = local["FeO"] / silicate if silicate else 0.0
+    den = (1.148 * x + 1.319 * x**2) * metal**2
     info.update(
+        oxygen_floor=den <= 1e-15,
+        oxygen_kd_direct=local["Fe"] * local["O"] / den if den else None,
         major_kg=budget.major,
         locked_kg=budget.locked,
         free_kg=budget.free,
@@ -128,6 +137,24 @@ def _step(key, bulk, local, budget, p, t, **options):
     return state, info
 
 
+def _calculator(coefficients):
+    """Validate both branches even if the chosen history uses only one."""
+    kd = KDCalculator()
+    baseline = kd.params["Ni"]
+    if coefficients is not None:
+        if set(coefficients) != {"Ni", "Co"}:
+            raise ValueError("expected Ni and Co branches")
+        for element, branches in coefficients.items():
+            if len(branches) != 2:
+                raise ValueError("expected two pressure branches")
+            kd.add_element(element, *branches)
+    if not all(
+        isfinite(v) for el in ("Ni", "Co") for branch in kd.params[el] for v in branch
+    ):
+        raise ValueError("nonfinite Ni or Co coefficient")
+    return kd, kd.params["Ni"] != baseline
+
+
 def replay(
     root,
     goal=4189,
@@ -136,10 +163,18 @@ def replay(
     include_local=False,
     sources=None,
     versioned=False,
+    coefficients=None,
+    stop=None,
 ):
-    """Run the fully merged tree. No feedback, extrapolation or formal fitting."""
+    """Replay a full tree or a prefix (no terminal state for a partial tree).
+
+    Ni follows native chemistry even outside pressure support. Co stops at
+    unsupported conditions. Neither path authorizes scientific prediction.
+    """
     if development is not True:
         raise PermissionError("candidate parameters only")
+    # Local to this run. A modified Ni law must also change initial differentiation.
+    kd, custom_ni = _calculator(coefficients)
     sheet = GOALS[goal]
     tables = Path(root) / "examples/quickstart/Tables"
     docs = Path(root) / "docs/trace_elements"
@@ -165,12 +200,26 @@ def replay(
     tree = tree[tree.sheet == sheet]
     events = pd.read_excel(tables / "05_impact_events.xlsx", sheet_name=sheet)
     reference = pd.read_excel(tables / "06_differentiation.xlsx", sheet_name=sheet)
+    if stop is not None and (type(stop) is not int or not 0 <= stop <= len(events)):
+        raise ValueError("stop must count collisions from zero to the full length")
     active = {}
     rows = []
     if source.empty or source[["origin", "carrier_at_cut"]].isna().any().any():
         raise ValueError("missing source history")
     for carrier, group in source.groupby("carrier_at_cut"):
         native = embryos.loc[carrier].to_dict()
+        if custom_ni:
+            # Repartition the conserved totals in 03 on its original normalized basis.
+            _, local = solve(
+                dict(native, m_e=0.0),
+                dict(native, m_e=1.0),
+                1.0,
+                0.0,
+                native["P"],
+                native["T"],
+                kd=kd,
+            )
+            native.update(local)
         pieces = []
         if group.zone.isna().any() or group.mass_Mearth.isna().any():
             raise ValueError("missing source")
@@ -198,6 +247,7 @@ def replay(
             Budget.combine(pieces),
             native["P"],
             native["T"],
+            co_coefficients=kd.params["Co"],
         )
         if include_local:
             info.update({f"local_{k}": native[k] for k in MASS})
@@ -205,10 +255,13 @@ def replay(
             dict(info, target=carrier, kind="initial", time_Myr=4.928131416837783)
         )
         active[carrier] = native, state
+    n_initial = len(rows)
     initial = Budget.combine(s.budget for _, s in active.values())
     for e, r, line in zip(
         events.itertuples(), reference.itertuples(), tree.itertuples(), strict=True
     ):
+        if stop is not None and len(rows) - n_initial == stop:
+            return None, pd.DataFrame(rows)
         target, impactor = e.target_id, e.impactor_id
         positive(e.Time, line.Myr, e.P_equil, e.T_equil)
         if (
@@ -232,10 +285,11 @@ def replay(
             e.P_equil,
             e.T_equil,
             e.k_mantle if e.events == "global" else None,
+            kd=kd,
         )
         positive(*(getattr(r, k) for k in native))
         delta = max(abs(native[k] - getattr(r, k)) for k in native)
-        if delta > 1e-12 or abs(native["m_e"] - r.m_e) > 1e-13:
+        if (not custom_ni and delta > 1e-12) or abs(native["m_e"] - r.m_e) > 1e-13:
             raise ValueError(f"06 mismatch {line.raw_line}: {delta}")
         budget = Budget.combine([left.budget, right.budget])
         state, info = _step(
@@ -245,6 +299,7 @@ def replay(
             budget,
             e.P_equil,
             e.T_equil,
+            co_coefficients=kd.params["Co"],
             parents=(left, right),
             u=u,
             v=v,

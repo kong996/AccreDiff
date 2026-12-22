@@ -106,7 +106,7 @@ def domain(element, p):
     return 0 <= p <= {"Ni": 4, "Co": 3.5}[element] or 5 <= p <= 100
 
 
-def co_split(q, p, t, fe, feo, *, development=False):
+def co_split(q, p, t, fe, feo, *, development=False, coefficients=None):
     """Fischer 2017 M01/M02 v1.0.0, binary Fe exchange in a two-phase pool."""
     if development is not True:
         raise PermissionError("Co model not approved")
@@ -115,8 +115,10 @@ def co_split(q, p, t, fe, feo, *, development=False):
         raise ValueError("Co pressure")
     if not t or not fe or not feo:
         raise ValueError("undefined Fe exchange")
-    b, c = (1800, -92) if p <= 3.5 else (1500, -33)
-    L = 0.36 + (b + c * p) / t
+    if coefficients is None:
+        coefficients = ((0.36, 1800, -92), (0.36, 1500, -33))
+    a, b, c = coefficients[int(p >= 5)]
+    L = a + (b + c * p) / t
     z = L + log10(fe) - log10(feo)
     if not isfinite(z):
         raise ValueError("invalid log ratio")
@@ -156,6 +158,7 @@ def evolve(
     u=1.0,
     v=1.0,
     phase="both",
+    co_coefficients=None,
     development=False,
 ):
     """Return immutable state and diagnostics. Ni remains a native replay on domain gaps."""
@@ -229,7 +232,13 @@ def evolve(
                     return None
                 try:
                     part, L = co_split(
-                        q, p, t, local["Fe"], local["FeO"], development=development
+                        q,
+                        p,
+                        t,
+                        local["Fe"],
+                        local["FeO"],
+                        development=development,
+                        coefficients=co_coefficients,
                     )
                 except (ValueError, ArithmeticError) as exc:
                     block(el, str(exc))

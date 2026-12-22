@@ -46,6 +46,9 @@ def main():
                 "composition": frame.composition.iloc[0],
                 "simulation": frame.simulation.iloc[0],
             }
+            for field in ("experiment_id", "oxygen_floor_history"):
+                if field in frame:
+                    tags[field] = frame[field].iloc[0]
             for key, by in (
                 ("zones", ["zone"]),
                 ("batches", ["join_index", "join_Myr", "x_pre", "x_post"]),

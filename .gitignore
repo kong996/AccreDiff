@@ -93,3 +93,5 @@ trace_test/
 
 # Local AccreDiff development prefix
 /.integration/
+/.local-archive/
+/kong_2027_backup/

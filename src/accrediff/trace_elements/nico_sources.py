@@ -1,14 +1,53 @@
 """Quickstart adapter and stage projections for the Ni and Co development run."""
 
+import json
 from hashlib import sha256
 from pathlib import Path
 
 import pandas as pd
 
+from ..chemistry import KDCalculator
 from ..constant import M_EARTH_KG
 from .core import check, positive
 from .provenance import metrics, propagate, versions
-from .quickstart import endmembers, replay
+from .quickstart import _calculator, endmembers, replay
+
+
+def _experiment(root, goal, recipe, coefficients):
+    """Bind snapshots to the effective coefficients and the input file contents."""
+    calc, _ = _calculator(coefficients)
+    defaults = KDCalculator()
+    standard = {el: defaults.params[el] for el in ("Ni", "Co")}
+    params = {el: calc.params[el] for el in standard}
+    version = "Ni-native/Co-Fischer2017-M01-M02-v1.0.0"
+    if standard != params:
+        version = "experiment:" + json.dumps(params, sort_keys=True, allow_nan=False)
+    digest = sha256(
+        json.dumps(
+            [int(goal), recipe, params], sort_keys=True, allow_nan=False
+        ).encode()
+    )
+    tables = Path(root) / "examples/quickstart/Tables"
+    docs = Path(root) / "docs/trace_elements"
+    for path in (
+        tables / "Meteorites_composition.csv",
+        tables / "03_embryo_bulk_composition.csv",
+        tables / "05_impact_events.xlsx",
+        tables / "06_differentiation.xlsx",
+        docs / "M1.4_mass_budget/M1.4.14_budget.csv",
+        docs / "M1.4_mass_budget/M1.4.14_elements.csv",
+        docs / "M1.7_coupling/M1.7.2_sources.csv",
+        docs / "M1.7_coupling/M1.7.1_events.csv",
+        docs / "M1.7_coupling/M1.7.1_main.csv",
+    ):
+        digest.update(sha256(path.read_bytes()).digest())
+    return {
+        "goal": goal,
+        "simulation": "quickstart",
+        "composition": recipe,
+        "model_version": version,
+        "experiment_id": digest.hexdigest(),
+    }
 
 
 def _batches(leaves, main):
@@ -65,7 +104,9 @@ def stages(end, lgi):
     return pd.DataFrame(rows)
 
 
-def trace_nico(root, goal=4189, *, development=False, sources=None):
+def trace_nico(
+    root, goal=4189, *, development=False, sources=None, coefficients=None, stop=None
+):
     """One chemistry run; return versioned events, joint source snapshots and stages."""
     if development is not True:
         raise PermissionError("development only")
@@ -109,12 +150,29 @@ def trace_nico(root, goal=4189, *, development=False, sources=None):
     leaves["component_fraction"] = leaves.mass_kg / leaves.groupby(
         "origin"
     ).mass_kg.transform("sum")
-    _, history = replay(root, goal, development=True, sources=leaves, versioned=True)
-    events = versions(history, goal)
-    meta = {"goal": goal, "simulation": "quickstart", "composition": recipe}
-    events = events.assign(
-        **meta, model_version="Ni-native/Co-Fischer2017-M01-M02-v1.0.0", approved=False
+    final, history = replay(
+        root,
+        goal,
+        development=True,
+        sources=leaves,
+        versioned=True,
+        coefficients=coefficients,
+        stop=stop,
+        include_local=stop is not None,
     )
+    meta = _experiment(root, goal, recipe, coefficients)
+    history = history.assign(**meta, approved=False)
+    events = versions(history, goal, complete=final is not None)
+    # Propagate the diagnostic along actual ancestry, not by chronological row.
+    flagged = {}
+    for event in events.itertuples():
+        flagged[event.key] = event.oxygen_floor or any(
+            flagged[k] for k in event.parents
+        )
+    events["oxygen_floor_history"] = events.key.map(flagged)
+    if final is None:
+        # No unique terminal body yet. Do not infer final contributions.
+        return events, pd.DataFrame(), pd.DataFrame()
     keys = snapshot_keys(events, main, lgi)
     members = endmembers(Path(root) / "examples/quickstart/Tables", docs)
     frames = []
@@ -141,6 +199,7 @@ def trace_nico(root, goal=4189, *, development=False, sources=None):
                 **meta,
                 element=el,
                 status=r[el + "_status"],
+                oxygen_floor_history=r.oxygen_floor_history,
                 snapshot=label,
                 reason=str(tuple(x for x in r.blocked if x[0] == el)),
             )

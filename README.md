@@ -1,6 +1,8 @@
 # AccreDiff
 
-**Trace element development 1.2.0.dev0** · Based on v1.1.0. Citation and archive metadata identify the last stable release. · [Development and validation](docs/integration.md). The GMD instructions below describe the archived v1.0.1 tag.
+**Trace element test baseline `v1.2.0-dev.1`** · Python version `1.2.0.dev1` · [Current scope, independent review and test handoff](docs/trace_elements/README.md) · [Stable baseline and validation](docs/integration.md)
+
+Phase 2 development is complete. Scientific qualification remains open. Use the trace outputs for diagnostics only. Citation and archive metadata refer to v1.1.0. The GMD instructions below describe the archived v1.0.1 tag.
 
 AccreDiff is an open-source Python framework for coupling N-body accretion
 histories with multi-stage core-mantle differentiation calculations for

@@ -1,4 +1,6 @@
-# Phase 2 开发总验收与发布准备（待审核）
+# Phase 2 开发总验收与发布准备（开发验收通过）
+
+项目负责人已通过 Phase 2 开发审核。下列测试和安装包版本仅对应当时的提交。[当前科学资格及后续修订](../README.md)单独记录。
 
 验收对象为 feature/trace-elements 本地 f25503e，版本 1.2.0.dev0。[运行说明](README.md) · [产物散列及实测结果](verification.json) · [Stage C 终态矩阵](../Stage_C_acceptance/matrix.csv)
 

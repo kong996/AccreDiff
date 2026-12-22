@@ -154,6 +154,20 @@ def evaluate_inventory(root, path, mass, cmf):
     return result
 
 
+def export_cli(batch, root, argv=None):
+    """Shared arguments for the four repository evaluation scripts."""
+    parser = argparse.ArgumentParser(description=f"{batch} development diagnostics")
+    parser.add_argument("--development", action="store_true", required=True)
+    parser.add_argument("--goals", type=int, nargs="+", default=[4189])
+    parser.add_argument("--output", type=Path, required=True)
+    if batch == "Mo_Ru":
+        parser.add_argument("--ru-mode", type=int, choices=(4,), required=True)
+    args = parser.parse_args(argv)
+    if len(set(args.goals)) != len(args.goals):
+        parser.error("duplicate goal")
+    export(root, batch, **vars(args))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)

@@ -1,6 +1,10 @@
 ## 📓 Quickstart Notebooks
 
-The notebooks are designed to be run **in order**. Each notebook builds on the previous one.
+Run **01–07 in order** for the GMD workflow. The benchmark checks those seven notebooks only.
+
+### Separate trace-element experiment
+
+[08 — Ni and Co on 4189](08_Trace_element_test.ipynb) is a retained development example. Its step-by-step testing workflow is paused. The outputs include a known oxygen-equilibrium issue in the ancestry of 4189. Read the [scientific review and handoff](../../docs/trace_elements/README.md) before interpreting any results.
 
 ---
 

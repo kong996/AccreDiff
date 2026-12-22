@@ -2,6 +2,15 @@
 
 All notable changes to AccreDiff are documented here.
 
+## v1.2.0-dev.1 · Trace element test baseline
+
+Python package version `1.2.0.dev1`. The local research directory `kong_2027_backup/` is excluded from this baseline. For a clean checkout, run the tests under `tests/` without the local backup workflows.
+
+- Added nine-element inventory, provenance and diagnostic evaluation tools. [Scientific limits and verification](docs/trace_elements/README.md) apply to every batch.
+- Kept Quickstart 01–07 as the GMD benchmark and isolated the experimental 4189 Ni–Co notebook.
+- Tagged Ni–Co experiments by inputs and coefficients. Source aggregation rejects mixed runs. Exposed the raw oxygen exchange coefficient and flagged affected descendants while preserving the original equilibrium solver.
+- Shared one argument parser across the four evaluation scripts. No new scientific approvals or release tags.
+
 ## v1.1.0 - 2026-12-20
 
 Local stable baseline for trace-element development. The GMD benchmark remains at v1.0.1.

@@ -27,7 +27,7 @@ def main():
         shutil.copytree(source, work)
         try:
             os.chdir(work / "quickstart")
-            notebooks = sorted(Path.cwd().glob("*.ipynb"))
+            notebooks = sorted(Path.cwd().glob("0[1-7]_*.ipynb"))
             tables = {p: p.stat().st_mtime_ns for p in Path("Tables").iterdir()
                       if p.suffix in {".xlsx", ".csv"}}
             assert len(notebooks) == 7 and len(tables) == 6
