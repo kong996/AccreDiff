@@ -1,0 +1,67 @@
+{
+  "snapshot": "e0fbd0fcde5fb8187742b399d1c90c3e4feb02b95f27be080f8e4895d4434da9",
+  "checked": [
+    "Ni_Fischer2017_M01",
+    "Ni_Fischer2017_M02",
+    "Co_Fischer2017_M01",
+    "Co_Fischer2017_M02"
+  ],
+  "approved": [],
+  "rankable": false,
+  "RB03_pairs": 396,
+  "D17_max_CDF_error": {
+    "Ti_200": 0.0,
+    "Ti_2000": 0.0,
+    "Ti_20000": 0.0,
+    "Cr_200": 0.000804580907492275,
+    "Cr_2000": 8.080153910561272e-05,
+    "Cr_20000": 8.083594588342846e-06,
+    "Ni_200": 0.004966955550907981,
+    "Ni_2000": 0.0005023960040148601,
+    "Ni_20000": 5.029691352681498e-05,
+    "Mo_200": 0.020652455717383222,
+    "Mo_2000": 0.002159856274984495,
+    "Mo_20000": 0.00021696085176936553
+  },
+  "purpose": "development",
+  "verified_tables": 21,
+  "commit": "f25503ebb6ab4517355d247848ab93d68700bd10",
+  "artifact_sha256": {
+    "accrediff-1.2.0.dev0-py3-none-any.whl": "5e40e2c822f0e2f63e51fd71b17b6719b4c75ec3ae5cf249f4d97b4b9c7e0205",
+    "accrediff-1.2.0.dev0.tar.gz": "f49467770327ec421fdf4807e0f933ad28487001c3a3ed5cfc88498208445288"
+  },
+  "wheel": [
+    "PASSED 01_Constants_and_setup.ipynb",
+    "PASSED 02_Meteorite_bulk_composition.ipynb",
+    "PASSED 03_Embryo_bulk_composition.ipynb",
+    "PASSED 04_Accrection_history.ipynb",
+    "PASSED 05_Impact_events.ipynb",
+    "PASSED 06_Differentiation.ipynb",
+    "PASSED 07_Comparison_bulk.ipynb",
+    "MATCH Tables/04_accretion_history.xlsx 264",
+    "MATCH Tables/07_bulk_comparison.csv 3",
+    "MATCH Tables/03_embryo_bulk_composition.csv 1244",
+    "MATCH Tables/Meteorites_composition.csv 10",
+    "MATCH Tables/05_impact_events.xlsx 264",
+    "MATCH Tables/06_differentiation.xlsx 264"
+  ],
+  "sdist": [
+    "PASSED 01_Constants_and_setup.ipynb",
+    "PASSED 02_Meteorite_bulk_composition.ipynb",
+    "PASSED 03_Embryo_bulk_composition.ipynb",
+    "PASSED 04_Accrection_history.ipynb",
+    "PASSED 05_Impact_events.ipynb",
+    "PASSED 06_Differentiation.ipynb",
+    "PASSED 07_Comparison_bulk.ipynb",
+    "MATCH Tables/04_accretion_history.xlsx 264",
+    "MATCH Tables/07_bulk_comparison.csv 3",
+    "MATCH Tables/03_embryo_bulk_composition.csv 1244",
+    "MATCH Tables/Meteorites_composition.csv 10",
+    "MATCH Tables/05_impact_events.xlsx 264",
+    "MATCH Tables/06_differentiation.xlsx 264"
+  ],
+  "tests": [
+    "349 passed, 1 warning in 35.96s",
+    "239 passed in 22.23s"
+  ]
+}
