@@ -2,6 +2,12 @@
 
 All notable changes to AccreDiff are documented here.
 
+## Unreleased
+
+- Corrected BER abundances for Nb, Ta, V, W and Cr from mass fractions to wt%. Each numeric value increased by a factor of 100. Co was already in wt%.
+- Revised the IW−1.5 metal V reference from 3.86 × 10⁻⁵ to 3.86 × 10⁻⁴ wt% for consistency with V(III). This is a project correction to Fischer et al. (2017) Table S1. The original value and rationale are preserved in `constant.py`.
+- Recorded the [low-pressure differentiation benchmark](docs/trace_elements/README.md) for Co, V and Cr. The default partition coefficients are unchanged.
+
 ## v1.2.0-dev.1 · Trace element test baseline
 
 Python package version `1.2.0.dev1`. The local research directory `kong_2027_backup/` is excluded from this baseline. For a clean checkout, run the tests under `tests/` without the local backup workflows.
