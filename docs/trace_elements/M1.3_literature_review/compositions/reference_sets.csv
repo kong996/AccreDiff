@@ -1,0 +1,5 @@
+set_id,version,reference_id,locator,zotero,sha256,elements,role,approved
+BSE_PO14,1.0.0,PalmeONeill2014,Table 4,BH9AQYEX,e95880d759ddc5cb9c2f05d1c1105a7f67c01b73d57cc46824fe115209f8ee05,9,primary_candidate,False
+BSE_M25,1.0.0,McDonough2025v2,Table 3,72L9KXNZ,db43f2f09c4b195a8ca1a68325d23abe257c7716ed60bfd922f9300999c1ca22,9,alternative,False
+BSM_YM20,1.0.0,YoshizakiMars,Table 5,BMN7CX2T,500a828439e2283dbd71819d1631326f51be221047724f1e95d5b562d38c0aa0,9,primary_candidate,False
+BSM_T13,1.0.0,Taylor2013,Table 4,S96C3TWV,3a819482bd4f8a98f931b48f42f1435fb845983f42a20a19fe1b1efe2b670369,7,alternative,False

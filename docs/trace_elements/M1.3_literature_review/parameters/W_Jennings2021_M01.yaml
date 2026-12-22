@@ -1,0 +1,40 @@
+model_id: W_Jennings2021_M01
+element: W
+reference_id: Jennings2021
+source_data: Jennings2021
+model_version: 1.0.0
+status: extracted
+approved: false
+source_sha256: f273d5e29c4fe116bb42f19cb8adc05f2003220033ddd6f5d9e9b137929faed5
+locator: Eq 4 and 7 Tables 3–5
+raw:
+  n: 6
+  basis: component mole fractions
+  P_unit: GPa
+  T_unit: K
+  formula: log10 K = a + (b+c*P)/T
+  parameters:
+    a:
+      value: 0.61
+      sigma: 0.28
+      unit: '1'
+    b:
+      value: -4091
+      sigma: 670
+      unit: K
+    c:
+      value: 0
+      sigma: null
+      unit: K/GPa
+experimental_domain: null
+fit_quality: null
+standardized: null
+assessment:
+  scope: references/TiHfW.md
+  mode: 2
+  level: B
+  extrapolation_allowed: false
+verification:
+  test_id: TEST_W_Jennings2021_M01_01
+  status: partial
+  result: 53 logK conversions max 0.01403 dex

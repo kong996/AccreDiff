@@ -1,0 +1,45 @@
+model_id: Ru_Rubie2016_M01
+element: Ru
+reference_id: Rubie2016
+source_data: Laurenz2016
+model_version: 1.0.0
+status: extracted
+approved: false
+source_sha256: d1718586e99c70c60a53657938cd2d2d4741ca8ca76476a8be87ee61df5f401c
+locator: Supplement Eq S2 Table S1, also Laurenz2016 Table 2
+raw:
+  formula: log10 KD0 = a + (b+c*P)/T + d*log10(1-X_S)
+  basis: component mole fractions
+  n: null
+  P_unit: GPa
+  T_unit: K
+  parameters:
+    a:
+      value: 0.74
+      sigma: 0.05
+      unit: '1'
+    b:
+      value: 12760
+      sigma: 32
+      unit: K
+    c:
+      value: -63
+      sigma: 47
+      unit: K/GPa
+    d:
+      value: 10.34
+      sigma: 1.29
+      unit: '1'
+  covariance: null
+experimental_domain: null
+fit_quality: null
+standardized: null
+assessment:
+  scope: X_S < 0.35; infinite dilution; n unresolved; no D conversion
+  mode: null
+  level: null
+  extrapolation_allowed: false
+verification:
+  test_id: TEST_Ru_Rubie2016_M01_01
+  status: partial
+  result: references/MoRu.md

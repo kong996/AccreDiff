@@ -1,0 +1,87 @@
+source: https://ars.els-cdn.com/content/image/1-s2.0-S0016703715004093-mmc2.xlsx
+sha256: 1cc3a7d4e58257e1a2790d0a32fde7f821b7f99a275138f8e296bfa16a1ef35e
+parameter_order:
+- a
+- b_K
+- c_K_per_GPa
+models:
+  Ni_Fischer2017_M01:
+    version: 1.0.0
+    parameter_sha256: d79a063ecda43f2ef76b233897b41b0f8d852321ef8f83be65b6b161dbda9eab
+    test_id: TEST_Ni_Fischer2017_M01_01
+    formula_check: passed
+    inventory_check: synthetic_passed
+    fit_reproduction: partial
+    approved: false
+    mode_proposed: 1
+    level: null
+    extrapolation_allowed: false
+    covariance: null
+  Ni_Fischer2017_M02:
+    version: 1.0.0
+    parameter_sha256: 059caa20761e7d9a1444170a48cb5be593fff9cd0fe72aff25c6ea480e413f25
+    test_id: TEST_Ni_Fischer2017_M02_01
+    formula_check: passed
+    inventory_check: synthetic_passed
+    fit_reproduction: partial
+    approved: false
+    mode_proposed: 1
+    level: null
+    extrapolation_allowed: false
+    covariance:
+    - - 0.026
+      - -54.1
+      - -0.747
+    - - -54.1
+      - 115000
+      - 1430
+    - - -0.747
+      - 1430
+      - 30.6
+    covariance_source: Fischer2015 A5 B2:D4
+    table2_sigma:
+    - 0.16
+    - 300
+    - 6
+    table2_R2: 0.89
+    table2_rms_dex: 0.15
+  Co_Fischer2017_M01:
+    version: 1.0.0
+    parameter_sha256: 6dbad1ef90de9512fc84405e329b0d956da3957f5de97c3efa0abdae6ee76037
+    test_id: TEST_Co_Fischer2017_M01_01
+    formula_check: passed
+    inventory_check: synthetic_passed
+    fit_reproduction: partial
+    approved: false
+    mode_proposed: 2
+    level: null
+    extrapolation_allowed: false
+    covariance: null
+  Co_Fischer2017_M02:
+    version: 1.0.0
+    parameter_sha256: d70de4c80c878129fe6e38577ec0f388ceca4e36782dc075d4033318a493ec23
+    test_id: TEST_Co_Fischer2017_M02_01
+    formula_check: passed
+    inventory_check: synthetic_passed
+    fit_reproduction: partial
+    approved: false
+    mode_proposed: 2
+    level: null
+    extrapolation_allowed: false
+    covariance:
+    - - 0.023
+      - -47.1
+      - -0.695
+    - - -47.1
+      - 99400
+      - 1310
+    - - -0.695
+      - 1310
+      - 29.8
+    covariance_source: Fischer2015 A6 B2:D4
+    table2_sigma:
+    - 0.15
+    - 300
+    - 5
+    table2_R2: 0.57
+    table2_rms_dex: 0.18

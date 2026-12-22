@@ -1,0 +1,6 @@
+origin,a0_AU,endmember,mass_weight,bulk_umol,join_index,join_Myr,x_before,x_after,final_core_umol,final_mantle_umol
+A,0.8,EF,0.6,30,0,0,0,0.5,18,12
+A,0.8,EC,0.4,20,0,0,0,0.5,12,8
+B,1.4,OC,1,20,1,5,0.5,0.8,10,10
+C,2.4,CI,1,10,1,5,0.5,0.8,4,6
+D,2.8,CI,1,20,2,8,0.8,1,6,14

@@ -1,0 +1,43 @@
+model_id: Mo_Gu2023_M01
+element: Mo
+reference_id: Gu2023
+source_data: Huang2021
+model_version: 1.0.0
+status: extracted
+approved: false
+source_sha256: 48b9e5d9d29d1d8ca5db895ee582c8c07a4b41c7c45a5f04b48c5225c1a628a6
+locator: "Gu2023 Eqs. 1\u20132 and Table S1 Sheet1 A18:F18"
+raw:
+  formula: log10(KD) = a + b/T + c*P/T
+  basis: component mole fractions
+  exchange: KD = (X_i_met / X_iOn2_sil) * (X_FeO_sil / X_Fe_met)^(n/2)
+  n: 4
+  P_unit: GPa
+  T_unit: K
+  parameters:
+    a:
+      value: 4.1
+      sigma: null
+      unit: '1'
+    b:
+      value: -5563.0
+      sigma: null
+      unit: K
+    c:
+      value: -215.0
+      sigma: null
+      unit: K/GPa
+  uncertainty: not listed in Gu2023 S1
+  covariance: null
+experimental_domain: null
+fit_quality: null
+standardized: null
+assessment:
+  scope: historical reproduction only
+  mode: null
+  level: null
+  extrapolation_allowed: false
+verification:
+  test_id: TEST_Mo_Gu2023_M01_01
+  status: pending
+  result: null

@@ -13,7 +13,13 @@ import accrediff
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    assert Path(accrediff.__file__).resolve().parent == root / "src/accrediff"
+    import sys
+    module = Path(accrediff.__file__).resolve()
+    if sys.argv[1:] == ["--installed"]:
+        assert module.is_relative_to(Path(sys.prefix).resolve()), module
+    else:
+        assert module.parent == root / "src/accrediff"
+    print("Module", module)
     source = root / "examples"
     original = Path.cwd()
     with tempfile.TemporaryDirectory() as tmp:

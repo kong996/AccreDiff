@@ -1,0 +1,5 @@
+synthetic_map,policy,evaluations,accepted_steps,last_log10_ratio,residual_dex,state
+oscillation,full,64,63,44258.86581921451,97368.50480227193,budget
+oscillation,backtrack,25,12,0.454545454545,1.0000333894311098e-12,converged
+no_fixed_point,full,64,63,63.0,1.0,budget
+no_fixed_point,backtrack,6,0,0.0,1.0,stalled

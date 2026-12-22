@@ -1,0 +1,7 @@
+table,records,review,result
+S4_check.csv,6,S4 参考值与总库存,符合预期
+source_check.csv,8,四模式双来源守恒与空值,符合预期
+M1.5.2_checks.csv,30,交换系数换算与 S4,符合预期
+M1.5.3_iteration.csv,8,双残差与 S3_full 参考,符合预期
+M1.5.3_extremes.csv,33,高精度少量相与表示范围,符合预期
+M1.5.3_damping.csv,4,全步耗尽预算及回溯收敛或停滞,符合预期

@@ -1,0 +1,43 @@
+model_id: Mo_Jennings2021_M01
+element: Mo
+reference_id: Jennings2021
+source_data: Jennings2021
+model_version: 1.0.0
+status: extracted
+approved: false
+source_sha256: f273d5e29c4fe116bb42f19cb8adc05f2003220033ddd6f5d9e9b137929faed5
+locator: "Eq 4 and 7, Tables 3\u20135"
+raw:
+  formula: log10 K = a + (b+c*P)/T
+  basis: component mole fractions
+  n: 4
+  P_unit: GPa
+  T_unit: K
+  parameters:
+    a:
+      value: 1.47
+      sigma: 0.44
+      unit: '1'
+    b:
+      value: -1448
+      sigma: 851
+      unit: K
+    c:
+      value: -67.1
+      sigma: 20.9
+      unit: K/GPa
+  covariance: null
+experimental_domain: null
+fit_quality:
+  N: 68
+  rms_dex: 0.279
+standardized: null
+assessment:
+  scope: apply metal activities and melt filters
+  mode: null
+  level: null
+  extrapolation_allowed: false
+verification:
+  test_id: TEST_Mo_Jennings2021_M01_01
+  status: partial
+  result: references/MoRu.md

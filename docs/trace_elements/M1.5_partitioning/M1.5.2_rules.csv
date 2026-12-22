@@ -1,0 +1,10 @@
+element,mode,level,n_exchange,O_per_sil_cation_stress,models,composition,restriction
+Ni,1,pending,,major,Ni_Fischer2017_M01|Ni_Fischer2017_M02,inherit_major,comparison_only
+Co,2,pending,2,1,Co_Fischer2017_M01|Co_Fischer2017_M02,S1,no_extra_S3
+Mo,2,B_candidate,4,2,Mo_Huang2021_M01|Mo_Jennings2021_M01,model_specific_activity,independent_branches
+Ru,4,C,,,none,bulk_only,explicit_opt_in
+Ti,3,pending,,2,none,lithophile_candidate,validation_required
+Hf,3,pending,,2,none,lithophile_candidate,validation_required
+W,2,B_candidate,6,3,W_Jennings2021_M01|W_Huang2021_M01,model_specific_activity,independent_branches
+V,2,B_candidate,3,1.5,V_Fischer2017_M01|V_Fischer2017_M02,S1_low_S3_high,no_valence_switch
+Cr,2,B_candidate,2,1,Cr_Fischer2017_M01|Cr_Fischer2017_M02,S1_low_S3_high,Si_zero_conversion_review

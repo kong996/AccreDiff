@@ -1,0 +1,10 @@
+element,mode,level,restriction,default_fit,BSE_PO14,BSE_M25,BSM_YM20,BSM_T13
+Ni,1,pending,comparison_only,no,1860.0,1960,360,330
+Co,2,pending,no_extra_S3,no,102,105,96,71
+Mo,2,B_candidate,independent_branches,no,0.047,0.05,0.5,
+Ru,4,C,explicit_opt_in,no,0.0074,0.007,0.0062,0.0026000000000000003
+Ti,3,pending,validation_required,no,1265,1180,1010,832
+Hf,3,pending,validation_required,no,0.3014,0.281,0.241,0.217
+W,2,B_candidate,independent_branches,no,0.012,0.013000000000000001,0.069,0.074
+V,2,B_candidate,no_valence_switch,no,86,82,123,
+Cr,2,B_candidate,Si_zero_conversion_review,no,2520,2625,6000,4990

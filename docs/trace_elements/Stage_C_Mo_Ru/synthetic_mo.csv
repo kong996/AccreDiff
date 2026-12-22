@@ -1,0 +1,2 @@
+status,model,formal_eligible,states,components,bulk_mol,mantle_mol,retention,max_residual_dex,oxygen_error_mol,core_mol_share_error,mantle_mol_share_error
+synthetic,Mo_Jennings2021,False,5,4,9.999999999999999e-06,2.07502750591524e-08,0.00207502750591524,6.150635556423367e-13,0.0,4.243971093023835e-17,7.97271949595849e-17

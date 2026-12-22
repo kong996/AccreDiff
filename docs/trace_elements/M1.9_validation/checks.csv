@@ -1,0 +1,15 @@
+field,n,max_abs,limit,pass
+residual_dex,8,9.249045973547254e-12,1e-10,True
+residual_fraction,8,9.97694982185493e-13,1e-12,True
+max_reference_error_mol,8,7.74207087328449e-15,1e-14,True
+Ni_max_delta_normalized,264,3.918740332231607e-15,1e-12,True
+max_batch_share_error,3,1.1102230246251565e-16,1e-10,True
+max_stage_share_error,3,2.55351295663786e-15,1e-10,True
+end_Ni_max_error_Mearth,3,5.204170427930421e-18,1e-15,True
+max_06_delta_M_E,3,6.8833827526759706e-15,1e-13,True
+batches_mass_share,3,0.0,1e-10,True
+batches_final_mantle_Ni_share,3,1.1102230246251565e-16,1e-10,True
+stages_mass_share,5,0.0,1e-10,True
+II_split_mass_share,3,0.0,1e-10,True
+stages_final_mantle_Ni_share,5,1.1102230246251565e-16,1e-10,True
+II_split_final_mantle_Ni_share,3,5.551115123125783e-17,1e-10,True

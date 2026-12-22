@@ -11,3 +11,6 @@ recursive-include tests *.py
 global-exclude __pycache__/*
 global-exclude *.py[cod]
 global-exclude .DS_Store
+include src/accrediff/trace_elements/quickstart.zip
+include tools/check_quickstart.py
+recursive-include docs/trace_elements *.csv *.json *.yaml *.txt *.csv.gz

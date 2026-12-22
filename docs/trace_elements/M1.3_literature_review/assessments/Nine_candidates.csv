@@ -1,0 +1,17 @@
+element,mode,level,role,model_id,version,sha256,evidence,frozen
+Ni,1,待定,主量对照低压,Ni_Fischer2017_M01,1.0.0,d79a063ecda43f2ef76b233897b41b0f8d852321ef8f83be65b6b161dbda9eab,references/NiCo.md,false
+Ni,1,待定,主量对照高压,Ni_Fischer2017_M02,1.0.0,059caa20761e7d9a1444170a48cb5be593fff9cd0fe72aff25c6ea480e413f25,references/NiCo.md,false
+Co,2,待定,分配候选低压,Co_Fischer2017_M01,1.0.0,6dbad1ef90de9512fc84405e329b0d956da3957f5de97c3efa0abdae6ee76037,references/NiCo.md,false
+Co,2,待定,分配候选高压,Co_Fischer2017_M02,1.0.0,d70de4c80c878129fe6e38577ec0f388ceca4e36782dc075d4033318a493ec23,references/NiCo.md,false
+Mo,2,B目标,平行候选,Mo_Huang2021_M01,1.0.0,db0eea2cc7eb4fde243aae29ecc25523257336b2eac261a1e1b1b94c139fd52c,references/MoRu.md,false
+Mo,2,B目标,平行候选,Mo_Jennings2021_M01,1.0.0,4c2285a976272aaea7b434bcce9b6979a47c297add79ef5a6ff2080241773315,references/MoRu.md,false
+Ru,4,C,整体库存,,,,references/MoRu.md,false
+Ru,4,C,仅未来Mode2线索，Mode4不调用,Ru_Rubie2016_M01,1.0.0,ab3a7991a13ad2a6fcc26ff6af5dffaa87ac5d9b3bdf29e6315060382ff53dd4,references/MoRu.md,false
+Ti,3,待定,亲石近似待验,,,,references/TiHfW.md,false
+Hf,3,待定,亲石近似待验,,,,references/TiHfW.md,false
+W,2,暂B,平行候选,W_Huang2021_M01,1.0.0,4a2bd093f70638a86c6745ba6e3d3ec3e6baec3edd6dd1b8a6eb0250a7faa0f5,references/TiHfW.md,false
+W,2,暂B,优先复算,W_Jennings2021_M01,1.0.0,7bea0d636ebab393788bb08608121bf12724027f71d8203092847f67737b55d1,references/TiHfW.md,false
+V,2,暂B,分配候选低压,V_Fischer2017_M01,1.0.0,2457ab40d72d5a4ba99231938d7dc57a5c510230e5eb9dcf79cda8c1ce07cd6a,references/VCr.md,false
+V,2,暂B,分配候选高压,V_Fischer2017_M02,1.0.0,c8cc93147fcbd12e0cfc5a51deeff4c558c89ee5363173111b4c429e3af25d34,references/VCr.md,false
+Cr,2,暂B,分配候选低压,Cr_Fischer2017_M01,1.0.0,5873fa485002aca9f91ac73aecb4f66e09b7062f25f74663c5a46d36cd51e969,references/VCr.md,false
+Cr,2,暂B,分配候选高压,Cr_Fischer2017_M02,1.0.0,dc152fae5b3e21a5b42767179499103127010e21e3cc41fefb48befce713d96a,references/VCr.md,false

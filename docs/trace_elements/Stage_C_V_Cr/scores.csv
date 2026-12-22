@@ -1,0 +1,13 @@
+set_id,reference_id,version,role,reference_approved,required,available,diagnostic_n,coverage,diagnostic_log_rmse,formal_n,formal_log_rmse,rankable,common_elements,common_coverage,common_log_rmse,goal,simulation,composition,snapshot,state_key,domain_version,purpose,parameter_approved
+BSE_PO14,PalmeONeill2014,1.0.0,primary_candidate,False,V|Cr,,0,0.0,,0,,False,,0.0,,4189,quickstart,M1.4.14-quickstart,end,line-5790,M1.5.2,comparison_only,False
+BSE_M25,McDonough2025v2,1.0.0,alternative,False,V|Cr,,0,0.0,,0,,False,,0.0,,4189,quickstart,M1.4.14-quickstart,end,line-5790,M1.5.2,comparison_only,False
+BSM_YM20,YoshizakiMars,1.0.0,primary_candidate,False,V|Cr,,0,0.0,,0,,False,,0.0,,4189,quickstart,M1.4.14-quickstart,end,line-5790,M1.5.2,comparison_only,False
+BSM_T13,Taylor2013,1.0.0,alternative,False,V|Cr,,0,0.0,,0,,False,,0.0,,4189,quickstart,M1.4.14-quickstart,end,line-5790,M1.5.2,comparison_only,False
+BSE_PO14,PalmeONeill2014,1.0.0,primary_candidate,False,V|Cr,,0,0.0,,0,,False,,0.0,,2768,quickstart,M1.4.14-quickstart,end,line-5780,M1.5.2,comparison_only,False
+BSE_M25,McDonough2025v2,1.0.0,alternative,False,V|Cr,,0,0.0,,0,,False,,0.0,,2768,quickstart,M1.4.14-quickstart,end,line-5780,M1.5.2,comparison_only,False
+BSM_YM20,YoshizakiMars,1.0.0,primary_candidate,False,V|Cr,,0,0.0,,0,,False,,0.0,,2768,quickstart,M1.4.14-quickstart,end,line-5780,M1.5.2,comparison_only,False
+BSM_T13,Taylor2013,1.0.0,alternative,False,V|Cr,,0,0.0,,0,,False,,0.0,,2768,quickstart,M1.4.14-quickstart,end,line-5780,M1.5.2,comparison_only,False
+BSE_PO14,PalmeONeill2014,1.0.0,primary_candidate,False,V|Cr,,0,0.0,,0,,False,,0.0,,4755,quickstart,M1.4.14-quickstart,end,line-5778,M1.5.2,comparison_only,False
+BSE_M25,McDonough2025v2,1.0.0,alternative,False,V|Cr,,0,0.0,,0,,False,,0.0,,4755,quickstart,M1.4.14-quickstart,end,line-5778,M1.5.2,comparison_only,False
+BSM_YM20,YoshizakiMars,1.0.0,primary_candidate,False,V|Cr,,0,0.0,,0,,False,,0.0,,4755,quickstart,M1.4.14-quickstart,end,line-5778,M1.5.2,comparison_only,False
+BSM_T13,Taylor2013,1.0.0,alternative,False,V|Cr,,0,0.0,,0,,False,,0.0,,4755,quickstart,M1.4.14-quickstart,end,line-5778,M1.5.2,comparison_only,False

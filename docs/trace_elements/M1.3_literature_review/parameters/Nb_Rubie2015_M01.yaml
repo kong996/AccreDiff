@@ -1,0 +1,43 @@
+model_id: Nb_Rubie2015_M01
+element: Nb
+reference_id: Rubie2015
+source_data: Mann2009
+model_version: 1.0.0
+status: extracted
+approved: false
+source_sha256: 0bc85349113d5f9b488cd5add9098b90162b73c05540a9f1097c32b648a6f732
+locator: Icarus 248 p.93 Eqs. 2–3; supplement p.2 Table S2
+raw:
+  formula: log10(KD) = a + b/T + c*P/T
+  basis: component mole fractions
+  exchange: KD = (X_i_met / X_iOn2_sil) * (X_FeO_sil / X_Fe_met)^(n/2)
+  n: 5
+  P_unit: GPa
+  T_unit: K
+  parameters:
+    a:
+      value: 2.66
+      sigma: 0.11
+      unit: '1'
+    b:
+      value: -14032
+      sigma: null
+      unit: K
+    c:
+      value: -199
+      sigma: 16
+      unit: K/GPa
+  uncertainty: 1 sigma; null means not tabulated
+  covariance: null
+experimental_domain: null
+fit_quality: null
+standardized: null
+assessment:
+  scope: historical reproduction only
+  mode: null
+  level: null
+  extrapolation_allowed: false
+verification:
+  test_id: TEST_Nb_Rubie2015_M01_01
+  status: pending
+  result: null

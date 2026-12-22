@@ -1,0 +1,10 @@
+set_id,reference_id,element,status,raw_value,raw_unit,raw_unc,uncertainty_type,ppm,stated_width_ppm,linear_sd_ppm
+BSE_M25,McDonough2025v2,Ni,estimate,1960,ppm,10,author_estimate_percent,1960,196.0,
+BSE_M25,McDonough2025v2,Co,estimate,105,ppm,10,author_estimate_percent,105,10.5,
+BSE_M25,McDonough2025v2,Mo,estimate,0.05,ppm,15,author_estimate_percent,0.05,0.0075,
+BSE_M25,McDonough2025v2,Ru,estimate,0.007,ppm,15,author_estimate_percent,0.007,0.00105,
+BSE_M25,McDonough2025v2,Ti,estimate,1180,ppm,10,author_estimate_percent,1180,118.0,
+BSE_M25,McDonough2025v2,Hf,estimate,281,ppb,10,author_estimate_percent,0.281,0.028100000000000003,
+BSE_M25,McDonough2025v2,W,estimate,13,ppb,15,author_estimate_percent,0.013000000000000001,0.0019500000000000001,
+BSE_M25,McDonough2025v2,V,estimate,82,ppm,10,author_estimate_percent,82,8.2,
+BSE_M25,McDonough2025v2,Cr,estimate,2625,ppm,15,author_estimate_percent,2625,393.75,

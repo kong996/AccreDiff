@@ -1,0 +1,44 @@
+model_id: Co_Rubie2011_M02
+element: Co
+reference_id: Rubie2011
+source_data: Kegler2008
+model_version: 1.0.0
+status: extracted
+approved: false
+source_sha256: cffc04179072161bc221ff959fa4ac810c545e8f3d6573e1020166687c7c25d5
+locator: "EPSL 301 Eqs. 1\u20132, supplement S1.1 Table S2"
+raw:
+  formula: log10(KD) = a + b/T + c*P/T
+  basis: component mole fractions
+  exchange: KD = (X_i_met / X_iOn2_sil) * (X_FeO_sil / X_Fe_met)^(n/2)
+  n: 2
+  P_unit: GPa
+  T_unit: K
+  parameters:
+    a:
+      value: 0.13
+      sigma: 0.38
+      unit: '1'
+    b:
+      value: 2057
+      sigma: 823
+      unit: K
+    c:
+      value: -57
+      sigma: 9
+      unit: K/GPa
+  uncertainty: 1 sigma; null means not tabulated
+  covariance: null
+  pressure_branch_GPa: '>5'
+experimental_domain: null
+fit_quality: null
+standardized: null
+assessment:
+  scope: historical reproduction only
+  mode: null
+  level: null
+  extrapolation_allowed: false
+verification:
+  test_id: TEST_Co_Rubie2011_M02_01
+  status: pending
+  result: null

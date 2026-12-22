@@ -1,0 +1,39 @@
+reference_id,category,year,authors,subject,doi,status,source_locator,scope
+Rubie2015,L3,2015,Rubie et al.,Grand Tack 多阶段核幔分异,10.1016/j.icarus.2014.10.015,reviewed,DJA3FHUN/1-s2.0-S0019103514005545-mmc1.pdf,七步审核通过；参数未批准
+Rubie2011,L3,2011,Rubie et al.,非均一吸积与地球核幔分异,10.1016/j.epsl.2010.11.030,reviewed,8WRKUQ55/1-s2.0-S0012821X10007375-mmc1.doc,七步通过，历史参数未批准
+Fischer2017,L3,2017,Fischer et al.,分异敏感性与 S4,10.1016/j.epsl.2016.10.025,reviewed,Z3QP88CP/1-s2.0-S0012821X16305829-mmc1.pdf,四项结论通过，参数未批准
+Fischer2015,L1,2015,Fischer et al.,高压金属硅酸盐分配,10.1016/j.gca.2015.06.026,extracted,PSHYISHS + P77SNAPY + publisher mmc2,Ni Co 原始数据及协方差已核，拟合差异待审
+Kong2026,L3,2026,Kong et al.,无硫开发基线,10.1051/0004-6361/202659434,reviewed,SGL8JRP5 + docs/kong2026.pdf,四项结论已通过，待核配置分列
+Gu2023,L3,2023,Gu et al.,撞击条件与参与比例,10.1016/j.icarus.2023.115425,reviewed,3XXRJFZS + YRGVJ4PX + YG8KFK2C,四项结论通过，参数未批准
+Dale2025,L3,2025,Dale et al.,岩浆洋与多阶段分异,10.1016/j.epsl.2025.119334,reviewed,VHWYA3PX,四项结论通过，W 不确定度待核
+Huang2021,L1,2021,Huang et al.,Mo 和 W 分配,10.1016/j.gca.2021.06.031,extracted,S0016703721003896 mmc1 Table S3 S5 S6,Mo 四参数与活度口径已核，金属模型待复现
+Kegler2008,L1,2008,Kegler et al.,Ni Co 交换系数,10.1016/j.epsl.2007.12.020,extracted,Tables 2–4,抽查液态金属实验及活度定义
+Mann2009,L1,2009,Mann et al.,V Cr Nb Ta Si,,registered,Rubie2015 Table S2 + Fischer2015 A3,摘要及汇编已核原始拟合待核
+PalmeONeill2013,L4,2013,Palme and O’Neill,CI 与地幔参考组成,,registered,Rubie2015 Tables S1 and 5,待核原文
+Taylor2013,L4,2013,Taylor,火星参考组成,10.1016/j.chemer.2013.09.006,extracted,S96C3TWV Table 4,BSM 7 项，缺 Mo 和 V
+Cottrell2009,L1,2009,Cottrell et al.,W 金属硅酸盐分配,,registered,Rubie2011 S2 note 3,与勘误联合核查
+Cottrell2010,L1,2010,Cottrell et al.,W 分配勘误,,registered,Rubie2011 S2 note 3,待核勘误和摩尔拟合
+Frost2010,L1,2010,Frost et al.,氧分配,10.1029/2009JB006302,registered,Rubie2011 S1.4,待核原式
+PalmeONeill2003,L4,2003,Palme and O’Neill,CI 与原始地幔组成,,registered,Rubie2011 S1 and main Table 2,历史组成
+Huang2020,L1,2020,Huang et al.,Nb 与 Ta 分配,,registered,Gu2023 S1,待核原文
+Dale2023,L3,2023,Dale et al.,局部熔池与金属分散,10.1016/j.icarus.2023.115739,registered,Dale2025 §2.2,待核逐步分异
+Rubie2025,L3,2025,Rubie et al.,分散金属与 W,10.1016/j.epsl.2024.119139,registered,Dale2025 §2.2,仅追溯分异机制
+Jennings2021,L1,2021,Jennings et al.,Mo W 与碳,10.1016/j.gca.2020.09.035,extracted,WDLKCSKF Tables 3–5,Mo 活度及碳效应待作者审核
+Nakajima2021,L3,2021,Nakajima et al.,撞击熔融尺度律,10.1016/j.epsl.2021.116983,registered,Dale2025 §2.2,几何及压力对照
+Mann2012,L1,2012,Mann et al.,HSE 无限稀释分配,10.1016/j.gca.2012.01.026,extracted,S001670371200049X mmc1 Table EA-4,Ru 实验表已核，价态待核
+Laurenz2016,L1,2016,Laurenz et al.,HSE 金属硫效应,10.1016/j.gca.2016.08.012,extracted,Table 2,Ru 高铁液体与 FeS 区分
+Rubie2016,L3,2016,Rubie et al.,硫化物分离与 HSE,10.1126/science.aaf6919,extracted,G9BQB366 Eq S2 Table S1,与 Laurenz2016 同源
+Righter2015,L1,2015,Righter et al.,火星 HSE 与合金成分效应,10.1111/maps.12393,extracted,Eq 1 Table 4,质量分配系数对照
+Pirotte2023,L1,2023,Pirotte et al.,Ti Hf 强还原边界,10.1016/j.icarus.2023.115699,extracted,Figs 4–5,含硫系列不作无硫标定
+Siebert2011,L1,2011,Siebert et al.,Ti,10.1016/j.gca.2010.12.013,registered,Huang S4,二次汇编待原表核对
+Sutton2005,L1,2005,Sutton et al.,V XANES,,extracted,S0016703704008245,光谱边界
+CrBasalt2021,L1,2021,Berry and coauthors,Cr redox,,extracted,S0016703721001903,玄武岩熔体价态
+YoshizakiMars,L4,2020,Yoshizaki and McDonough,CI 与火星组成,10.1016/j.gca.2020.01.011,extracted,BMN7CX2T Tables 2 5 8 9 11,BSM 与核、整体及历史 CMF
+Alexander2019a,L4,2019,Alexander,碳质球粒陨石,10.1016/j.gca.2019.02.008,extracted,LA8A26ZT Table 1,CI
+Alexander2019b,L4,2019,Alexander,非碳质球粒陨石,10.1016/j.gca.2019.01.026,extracted,DPLZDXI8 Table 1,EH EL H L LL CI
+Lodders2025,L4,2025,Lodders et al.,CI 交叉核查,10.1007/s11214-025-01146-w,extracted,arXiv 2502.10575 Table 4,四元素浓度与标准差
+PalmeONeill2014,L4,2014,Palme and O’Neill,Primitive mantle,10.1016/B978-0-08-095975-7.00201-1,extracted,BH9AQYEX Table 4,BSE 主候选
+McDonough2025v2,L4,2025,McDonough,BSE 与整体地球,,extracted,72L9KXNZ arXiv:2505.02641v2 Tables 3 8,版本限定
+WangEarth2018,L4,2018,Wang et al.,地球核质量分数,,extracted,arXiv:1708.08718,地球 CMF
+McLennan2026,L5,2026,McLennan et al.,InSight 火星结构综述,10.1029/2025RG000882,extracted,Table 3 and feasibility matrix,两种结构分开
+Khan2023,L1,2023,Khan et al.,火星核上熔融硅酸盐层,10.1038/s41586-023-06586-4,extracted,abstract,核半径密度及模型解释

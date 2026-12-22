@@ -1,0 +1,44 @@
+model_id: W_Huang2021_M01
+element: W
+reference_id: Huang2021
+source_data: Huang2021
+model_version: 1.0.0
+status: extracted
+approved: false
+source_sha256: 2709001de58a267e37324c1b8a740f6bb32ae51897fbd5e0dac32e56e2d259cb
+locator: S4 S6 row 9
+raw:
+  n: 6
+  basis: component mole fractions
+  P_unit: GPa
+  T_unit: K
+  formula: log10 K = a + (b+c*P)/T + d*(NBO/T-2.7)
+  parameters:
+    a:
+      value: 1.8
+      sigma: 0.3
+      unit: '1'
+    b:
+      value: -6942
+      sigma: 596
+      unit: K
+    c:
+      value: -84
+      sigma: 11
+      unit: K/GPa
+    d:
+      value: -0.69
+      sigma: 0.04
+      unit: '1'
+experimental_domain: null
+fit_quality: null
+standardized: null
+assessment:
+  scope: references/TiHfW.md
+  mode: 2
+  level: B
+  extrapolation_allowed: false
+verification:
+  test_id: TEST_W_Huang2021_M01_01
+  status: partial
+  result: 259 KD identities max 9.33e-15 dex, fit differs

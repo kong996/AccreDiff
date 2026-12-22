@@ -1,0 +1,17 @@
+row,element,charge,branch,a,b,c,upstream,code_match,candidate
+4,Si,4+,<5,1.3,-11400.0,-430.0,Fischer2017,True,Si_Fischer2017_M01
+5,Si,4+,>=5,1.3,-13500.0,0.0,Fischer2017,True,Si_Fischer2017_M02
+6,O,2-,<5,0.6,-2500.0,-240.0,Fischer2017,True,O_Fischer2017_M01
+7,O,2-,>=5,0.6,-3800.0,22.0,Fischer2017,True,O_Fischer2017_M02
+8,Ni,2+,<5,0.46,3400.0,-200.0,Fischer2017,True,Ni_Fischer2017_M01
+9,Ni,2+,>=5,0.46,2700.0,-61.0,Fischer2017,True,Ni_Fischer2017_M02
+10,Co,2+,<5,0.36,1800.0,-92.0,Fischer2017,True,Co_Fischer2017_M01
+11,Co,2+,>=5,0.36,1500.0,-33.0,Fischer2017,True,Co_Fischer2017_M02
+12,Cr,2+,<5,-0.3,-2900.0,130.0,Fischer2017,True,Cr_Fischer2017_M01
+13,Cr,2+,>=5,-0.3,-2200.0,0.0,Fischer2017,True,Cr_Fischer2017_M02
+14,V,3+,<5,-1.5,-2200.0,-17.0,Fischer2017,True,V_Fischer2017_M01
+15,V,3+,>=5,-1.5,-2300.0,9.0,Fischer2017,True,V_Fischer2017_M02
+16,Nb,5+,single,0.0,-10314.0,-67.0,Huang2020,True,Nb_Gu2023_M01
+17,Ta,5+,single,-2.71,-9270.0,0.0,Huang2020,True,Ta_Gu2023_M01
+18,Mo,4+,single,4.1,-5563.0,-215.0,Huang2021,True,Mo_Gu2023_M01
+19,W,6+,single,1.8,-6942.0,-84.0,Huang2021,True,W_Gu2023_M01

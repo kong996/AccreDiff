@@ -1,0 +1,47 @@
+model_id: Ni_Fischer2017_M01
+element: Ni
+reference_id: Fischer2017
+source_data: Fischer2017
+model_version: 1.0.0
+status: extracted
+approved: false
+source_sha256: 54573b2f31c56733479ff55c4bd02960cdc02c8616ac25028955b15ee1d80fcb
+locator: "Supplement pp. 2\u20134, 14, Table S2"
+raw:
+  formula: log10(KD) = a + b/T + c*P/T
+  basis: component mole fractions
+  exchange: KD = (X_i_met / X_iOn2_sil) * (X_FeO_sil / X_Fe_met)^(n/2)
+  n: 2
+  P_unit: GPa
+  T_unit: K
+  parameters:
+    a:
+      value: 0.46
+      sigma: null
+      unit: '1'
+    b:
+      value: 3400
+      sigma: null
+      unit: K
+    c:
+      value: -200
+      sigma: null
+      unit: K/GPa
+  uncertainty: not tabulated in S2
+  covariance: null
+  pressure_branch_GPa: <5
+  data_P_GPa:
+  - 0
+  - 4
+experimental_domain: null
+fit_quality: null
+standardized: null
+assessment:
+  scope: historical reproduction only
+  mode: null
+  level: null
+  extrapolation_allowed: false
+verification:
+  test_id: TEST_Ni_Fischer2017_M01_01
+  status: pending
+  result: null

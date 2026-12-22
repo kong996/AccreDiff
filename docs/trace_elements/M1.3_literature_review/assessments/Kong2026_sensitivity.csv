@@ -1,0 +1,10 @@
+case,local_pressure_factor,global_target_fraction,history,FeO_pct_change,NiO_pct_change,Si_metal_pct_change,O_metal_pct_change
+pressure,0.7,0.05*k,planets_1,4.140666,20.671581,7.560537,10.927123
+pressure,0.7,0.05*k,planets_2,0.326086,19.664085,2.660541,7.464054
+pressure,0.7,0.05*k,planets_3,0,0,0,0
+mantle,0.6,0.05,planets_1,0,0,0,0
+mantle,0.6,0.05,planets_2,-0.001276,-0.430438,-0.061251,-0.351343
+mantle,0.6,0.05,planets_3,0,0,0,0
+both,0.7,0.05,planets_1,4.140666,20.671581,7.560537,10.927123
+both,0.7,0.05,planets_2,0.326059,19.129064,2.600194,7.11164
+both,0.7,0.05,planets_3,0,0,0,0

@@ -1,0 +1,10 @@
+set_id,reference_id,element,status,raw_value,raw_unit,raw_unc,uncertainty_type,ppm,stated_width_ppm,linear_sd_ppm
+BSM_YM20,YoshizakiMars,Ni,estimate,360,ppm,26,RSD_percent,360,93.6,93.6
+BSM_YM20,YoshizakiMars,Co,estimate,96,ppm,46,RSD_percent,96,44.16,44.16
+BSM_YM20,YoshizakiMars,Mo,estimate,0.5,ppm,80,RSD_percent,0.5,0.4,0.4
+BSM_YM20,YoshizakiMars,Ru,estimate,0.0062,ppm,60,RSD_percent,0.0062,0.0037199999999999998,0.0037199999999999998
+BSM_YM20,YoshizakiMars,Ti,estimate,1010,ppm,10,RSD_percent,1010,101.0,101.0
+BSM_YM20,YoshizakiMars,Hf,estimate,0.241,ppm,10,RSD_percent,0.241,0.0241,0.0241
+BSM_YM20,YoshizakiMars,W,estimate,0.069,ppm,54,RSD_percent,0.069,0.03726,0.03726
+BSM_YM20,YoshizakiMars,V,estimate,123,ppm,10,RSD_percent,123,12.3,12.3
+BSM_YM20,YoshizakiMars,Cr,estimate,6000,ppm,17,RSD_percent,6000,1020.0,1020.0

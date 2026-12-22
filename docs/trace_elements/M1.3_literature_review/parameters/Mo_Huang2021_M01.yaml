@@ -1,0 +1,45 @@
+model_id: Mo_Huang2021_M01
+element: Mo
+reference_id: Huang2021
+source_data: Huang2021
+model_version: 1.0.0
+status: extracted
+approved: false
+source_sha256: 2709001de58a267e37324c1b8a740f6bb32ae51897fbd5e0dac32e56e2d259cb
+locator: mmc1.xlsx S3 S5 S6
+raw:
+  formula: log10 K = a + (b+c*P)/T + d*(NBO/T - 2.7)
+  basis: component mole fractions
+  n: 4
+  P_unit: GPa
+  T_unit: K
+  parameters:
+    a:
+      value: 4.1
+      sigma: 0.6
+      unit: '1'
+    b:
+      value: -5564
+      sigma: 1139
+      unit: K
+    c:
+      value: -215
+      sigma: 21
+      unit: K/GPa
+    d:
+      value: -0.6
+      sigma: 0.07
+      unit: '1'
+  covariance: null
+experimental_domain: null
+fit_quality: null
+standardized: null
+assessment:
+  scope: recover metal activities and NBO/T convention before use
+  mode: null
+  level: null
+  extrapolation_allowed: false
+verification:
+  test_id: TEST_Mo_Huang2021_M01_01
+  status: partial
+  result: references/MoRu.md

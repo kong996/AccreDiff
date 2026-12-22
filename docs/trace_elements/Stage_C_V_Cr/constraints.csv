@@ -1,0 +1,13 @@
+goal,simulation,composition,snapshot,state_key,domain_version,purpose,parameter_approved,set_id,bulk_V_Cr,reference_silicate_V_Cr,required_RV_over_RCr,ratio_prediction,residual_dex,observation,phase_status,formal_eligible
+4189,quickstart,M1.4.14-quickstart,end,line-5790,M1.5.2,comparison_only,False,BSE_PO14,0.022143319180438582,0.034126984126984124,1.5411864792669348,,,estimate,blocked,False
+4189,quickstart,M1.4.14-quickstart,end,line-5790,M1.5.2,comparison_only,False,BSE_M25,0.022143319180438582,0.03123809523809524,1.4107232517196873,,,estimate,blocked,False
+4189,quickstart,M1.4.14-quickstart,end,line-5790,M1.5.2,comparison_only,False,BSM_YM20,0.022143319180438582,0.0205,0.9257871339410448,,,estimate,blocked,False
+4189,quickstart,M1.4.14-quickstart,end,line-5790,M1.5.2,comparison_only,False,BSM_T13,0.022143319180438582,,,,,missing,blocked,False
+2768,quickstart,M1.4.14-quickstart,end,line-5780,M1.5.2,comparison_only,False,BSE_PO14,0.02186855073720179,0.034126984126984124,1.560550789903459,,,estimate,blocked,False
+2768,quickstart,M1.4.14-quickstart,end,line-5780,M1.5.2,comparison_only,False,BSE_M25,0.02186855073720179,0.03123809523809524,1.4284483509441896,,,estimate,blocked,False
+2768,quickstart,M1.4.14-quickstart,end,line-5780,M1.5.2,comparison_only,False,BSM_YM20,0.02186855073720179,0.0205,0.9374192303071245,,,estimate,blocked,False
+2768,quickstart,M1.4.14-quickstart,end,line-5780,M1.5.2,comparison_only,False,BSM_T13,0.02186855073720179,,,,,missing,blocked,False
+4755,quickstart,M1.4.14-quickstart,end,line-5778,M1.5.2,comparison_only,False,BSE_PO14,0.021331962202597043,0.034126984126984124,1.599805203237673,,,estimate,blocked,False
+4755,quickstart,M1.4.14-quickstart,end,line-5778,M1.5.2,comparison_only,False,BSE_M25,0.021331962202597043,0.03123809523809524,1.464379832544996,,,estimate,blocked,False
+4755,quickstart,M1.4.14-quickstart,end,line-5778,M1.5.2,comparison_only,False,BSM_YM20,0.021331962202597043,0.0205,0.9609992651076535,,,estimate,blocked,False
+4755,quickstart,M1.4.14-quickstart,end,line-5778,M1.5.2,comparison_only,False,BSM_T13,0.021331962202597043,,,,,missing,blocked,False

@@ -1,0 +1,43 @@
+scheme,group,mass_share,bulk_share,mantle_share,core_share,goal,simulation,composition,element,status,snapshot,reason
+LGI,pre,0.5481654142494722,0.5477225622879967,0.13129441236915984,0.5840437729939447,4189,quickstart,M1.4.14-quickstart,Ni,development,end,()
+LGI,LGI,0.3939267387179067,0.4025778978512009,0.6412422239877549,0.38176139618269356,4189,quickstart,M1.4.14-quickstart,Ni,development,end,()
+LGI,post,0.05790784703262121,0.04969953986080236,0.22746336364308548,0.03419483082336159,4189,quickstart,M1.4.14-quickstart,Ni,development,end,()
+D17_overlap,I,0.5999999999999999,0.6006955050116908,0.21567184040141824,0.6342775903049439,4189,quickstart,M1.4.14-quickstart,Ni,development,end,()
+D17_overlap,II,0.39500000000000013,0.3950466730675679,0.7647257526206026,0.36280295528661644,4189,quickstart,M1.4.14-quickstart,Ni,development,end,()
+D17_overlap,III,0.005000000000000003,0.004257821920741247,0.019602406977979235,0.002919454408439522,4189,quickstart,M1.4.14-quickstart,Ni,development,end,()
+D17_overlap,IIa,0.3,0.30658840206794596,0.4883463047530919,0.2907353261359153,4189,quickstart,M1.4.14-quickstart,Ni,development,end,()
+D17_overlap,IIb,0.09500000000000008,0.08845827099962193,0.2763794478675108,0.0720676291507012,4189,quickstart,M1.4.14-quickstart,Ni,development,end,()
+LGI,pre,0.5481654142494722,0.5476829298294797,0.17418814441978808,0.5841449950559117,4189,quickstart,M1.4.14-quickstart,Co,development,end,()
+LGI,LGI,0.3939267387179067,0.4025040040691166,0.6256418900270171,0.3807203849394399,4189,quickstart,M1.4.14-quickstart,Co,development,end,()
+LGI,post,0.05790784703262121,0.049813066101403625,0.20016996555319483,0.03513462000464854,4189,quickstart,M1.4.14-quickstart,Co,development,end,()
+D17_overlap,I,0.5999999999999999,0.6006461492894108,0.2565128129692641,0.6342418316005599,4189,quickstart,M1.4.14-quickstart,Co,development,end,()
+D17_overlap,II,0.39500000000000013,0.39508717756155665,0.7271002988384311,0.36267471945789254,4189,quickstart,M1.4.14-quickstart,Co,development,end,()
+D17_overlap,III,0.005000000000000003,0.004266673149032583,0.016386888192304824,0.003083448941547554,4189,quickstart,M1.4.14-quickstart,Co,development,end,()
+D17_overlap,IIa,0.3,0.30653212730300505,0.4764656687661735,0.28994253056689,4189,quickstart,M1.4.14-quickstart,Co,development,end,()
+D17_overlap,IIb,0.09500000000000008,0.08855505025855154,0.2506346300722575,0.07273218889100252,4189,quickstart,M1.4.14-quickstart,Co,development,end,()
+LGI,pre,0.7152929735879796,0.7250108706963329,0.1090673583360394,0.7447987569097074,2768,quickstart,M1.4.14-quickstart,Ni,native_only,end,"(('Ni', 'init-61', 'pressure'), ('Ni', 'line-5377', 'pressure'), ('Ni', 'line-5441', 'pressure'), ('Ni', 'line-5482', 'pressure'), ('Ni', 'line-5567', 'pressure'))"
+LGI,LGI,0.27987336350455316,0.2715037888751484,0.8030905360626324,0.2544259597320585,2768,quickstart,M1.4.14-quickstart,Ni,native_only,end,"(('Ni', 'init-61', 'pressure'), ('Ni', 'line-5377', 'pressure'), ('Ni', 'line-5441', 'pressure'), ('Ni', 'line-5482', 'pressure'), ('Ni', 'line-5567', 'pressure'))"
+LGI,post,0.004833662907467148,0.003485340428518722,0.08784210560132814,0.0007752833582341889,2768,quickstart,M1.4.14-quickstart,Ni,native_only,end,"(('Ni', 'init-61', 'pressure'), ('Ni', 'line-5377', 'pressure'), ('Ni', 'line-5441', 'pressure'), ('Ni', 'line-5482', 'pressure'), ('Ni', 'line-5567', 'pressure'))"
+D17_overlap,I,0.6000000000000001,0.616324726157419,0.056232178823948736,0.6343183365667949,2768,quickstart,M1.4.14-quickstart,Ni,native_only,end,"(('Ni', 'init-61', 'pressure'), ('Ni', 'line-5377', 'pressure'), ('Ni', 'line-5441', 'pressure'), ('Ni', 'line-5482', 'pressure'), ('Ni', 'line-5567', 'pressure'))"
+D17_overlap,II,0.3949999999999998,0.3800285706095152,0.8554484149015311,0.36475516713395806,2768,quickstart,M1.4.14-quickstart,Ni,native_only,end,"(('Ni', 'init-61', 'pressure'), ('Ni', 'line-5377', 'pressure'), ('Ni', 'line-5441', 'pressure'), ('Ni', 'line-5482', 'pressure'), ('Ni', 'line-5567', 'pressure'))"
+D17_overlap,III,0.004999999999999924,0.0036467032330658226,0.0883194062745202,0.0009264962992470736,2768,quickstart,M1.4.14-quickstart,Ni,native_only,end,"(('Ni', 'init-61', 'pressure'), ('Ni', 'line-5377', 'pressure'), ('Ni', 'line-5441', 'pressure'), ('Ni', 'line-5482', 'pressure'), ('Ni', 'line-5567', 'pressure'))"
+D17_overlap,IIa,0.29999999999999993,0.28786953260688847,0.5828479788664354,0.27839301436641783,2768,quickstart,M1.4.14-quickstart,Ni,native_only,end,"(('Ni', 'init-61', 'pressure'), ('Ni', 'line-5377', 'pressure'), ('Ni', 'line-5441', 'pressure'), ('Ni', 'line-5482', 'pressure'), ('Ni', 'line-5567', 'pressure'))"
+D17_overlap,IIb,0.09499999999999992,0.09215903800262672,0.2726004360350957,0.08636215276754027,2768,quickstart,M1.4.14-quickstart,Ni,native_only,end,"(('Ni', 'init-61', 'pressure'), ('Ni', 'line-5377', 'pressure'), ('Ni', 'line-5441', 'pressure'), ('Ni', 'line-5482', 'pressure'), ('Ni', 'line-5567', 'pressure'))"
+LGI,pre,0.7152929735879796,0.724854626809547,,,2768,quickstart,M1.4.14-quickstart,Co,blocked,end,"(('Co', 'line-5616', 'pressure'), ('Co', 'init-61', 'pressure'))"
+LGI,LGI,0.27987336350455316,0.2716851496019989,,,2768,quickstart,M1.4.14-quickstart,Co,blocked,end,"(('Co', 'line-5616', 'pressure'), ('Co', 'init-61', 'pressure'))"
+LGI,post,0.004833662907467148,0.0034602235884540773,,,2768,quickstart,M1.4.14-quickstart,Co,blocked,end,"(('Co', 'line-5616', 'pressure'), ('Co', 'init-61', 'pressure'))"
+D17_overlap,I,0.6000000000000001,0.615996578727278,,,2768,quickstart,M1.4.14-quickstart,Co,blocked,end,"(('Co', 'line-5616', 'pressure'), ('Co', 'init-61', 'pressure'))"
+D17_overlap,II,0.3949999999999998,0.3803817270916283,,,2768,quickstart,M1.4.14-quickstart,Co,blocked,end,"(('Co', 'line-5616', 'pressure'), ('Co', 'init-61', 'pressure'))"
+D17_overlap,III,0.004999999999999924,0.003621694181093714,,,2768,quickstart,M1.4.14-quickstart,Co,blocked,end,"(('Co', 'line-5616', 'pressure'), ('Co', 'init-61', 'pressure'))"
+D17_overlap,IIa,0.29999999999999993,0.28816112814288275,,,2768,quickstart,M1.4.14-quickstart,Co,blocked,end,"(('Co', 'line-5616', 'pressure'), ('Co', 'init-61', 'pressure'))"
+D17_overlap,IIb,0.09499999999999992,0.09222059894874554,,,2768,quickstart,M1.4.14-quickstart,Co,blocked,end,"(('Co', 'line-5616', 'pressure'), ('Co', 'init-61', 'pressure'))"
+D17_overlap,I,0.5999999999999999,0.6077460615952589,0.3161151901037661,0.6155490956517186,4755,quickstart,M1.4.14-quickstart,Ni,development,end,()
+D17_overlap,II,0.3950000000000001,0.38785822783331564,0.6692308388013399,0.38032966936928986,4755,quickstart,M1.4.14-quickstart,Ni,development,end,()
+D17_overlap,III,0.005000000000000015,0.004395710571425623,0.01465397109489422,0.004121234978991653,4755,quickstart,M1.4.14-quickstart,Ni,development,end,()
+D17_overlap,IIa,0.3,0.3028112146208544,0.44641645848971157,0.29896883468739943,4755,quickstart,M1.4.14-quickstart,Ni,development,end,()
+D17_overlap,IIb,0.09500000000000004,0.08504701321246122,0.22281438031162837,0.0813608346818904,4755,quickstart,M1.4.14-quickstart,Ni,development,end,()
+D17_overlap,I,0.5999999999999999,0.6076176072782665,,,4755,quickstart,M1.4.14-quickstart,Co,blocked,end,"(('Co', 'init-4755', 'pressure'),)"
+D17_overlap,II,0.3950000000000001,0.38797497829180744,,,4755,quickstart,M1.4.14-quickstart,Co,blocked,end,"(('Co', 'init-4755', 'pressure'),)"
+D17_overlap,III,0.005000000000000015,0.004407414429925899,,,4755,quickstart,M1.4.14-quickstart,Co,blocked,end,"(('Co', 'init-4755', 'pressure'),)"
+D17_overlap,IIa,0.3,0.30269832218268955,,,4755,quickstart,M1.4.14-quickstart,Co,blocked,end,"(('Co', 'init-4755', 'pressure'),)"
+D17_overlap,IIb,0.09500000000000004,0.08527665610911787,,,4755,quickstart,M1.4.14-quickstart,Co,blocked,end,"(('Co', 'init-4755', 'pressure'),)"

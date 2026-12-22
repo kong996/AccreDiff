@@ -78,7 +78,11 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 accrediff = ["data/*"]
+"accrediff.trace_elements" = ["quickstart.zip"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[project.scripts]
+accrediff-trace = "accrediff.trace_elements.release:main"

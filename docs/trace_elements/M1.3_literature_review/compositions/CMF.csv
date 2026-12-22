@@ -1,0 +1,9 @@
+id,planet,source,locator,kind,center,unc_abs,lower,upper,role
+Earth_W18,Earth,WangEarth2018,abstract,propagated,0.325,0.003,,,primary_candidate
+Earth_K26,Earth,Kong2026,Eq8 discussion,approximate,0.32,,,,historical
+Earth_code,Earth,AccreDiff,constant.py Earth_core,constant,0.325,,,,regression
+Mars_layer,Mars,McLennan2026,Table3 Khan2023,structural_range,,,0.20,0.22,with_molten_silicate_layer
+Mars_no_layer,Mars,McLennan2026,Table3 B-G,structural_range,,,0.24,0.26,without_molten_silicate_layer
+Mars_YM20,Mars,YoshizakiMars,Section5 Table11,model,0.18,,,,historical_composition
+Mars_K26,Mars,Kong2026,introduction and Eq8 discussion,historical_range,,,0.18,0.25,historical
+Mars_code,Mars,AccreDiff,constant.py Mars_core,constant,0.182,,,,regression

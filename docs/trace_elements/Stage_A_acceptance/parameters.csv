@@ -1,0 +1,16 @@
+element,mode,level,model_id,version,sha256,approved,domain_present,yaml_verification_status
+Ni,1,pending,Ni_Fischer2017_M01,1.0.0,d79a063ecda43f2ef76b233897b41b0f8d852321ef8f83be65b6b161dbda9eab,false,False,pending
+Ni,1,pending,Ni_Fischer2017_M02,1.0.0,059caa20761e7d9a1444170a48cb5be593fff9cd0fe72aff25c6ea480e413f25,false,False,pending
+Co,2,pending,Co_Fischer2017_M01,1.0.0,6dbad1ef90de9512fc84405e329b0d956da3957f5de97c3efa0abdae6ee76037,false,False,pending
+Co,2,pending,Co_Fischer2017_M02,1.0.0,d70de4c80c878129fe6e38577ec0f388ceca4e36782dc075d4033318a493ec23,false,False,pending
+Mo,2,B_candidate,Mo_Huang2021_M01,1.0.0,db0eea2cc7eb4fde243aae29ecc25523257336b2eac261a1e1b1b94c139fd52c,false,False,partial
+Mo,2,B_candidate,Mo_Jennings2021_M01,1.0.0,4c2285a976272aaea7b434bcce9b6979a47c297add79ef5a6ff2080241773315,false,False,partial
+Ru,4,C,none,,,,,
+Ti,3,pending,none,,,,,
+Hf,3,pending,none,,,,,
+W,2,B_candidate,W_Jennings2021_M01,1.0.0,7bea0d636ebab393788bb08608121bf12724027f71d8203092847f67737b55d1,false,False,partial
+W,2,B_candidate,W_Huang2021_M01,1.0.0,4a2bd093f70638a86c6745ba6e3d3ec3e6baec3edd6dd1b8a6eb0250a7faa0f5,false,False,partial
+V,2,B_candidate,V_Fischer2017_M01,1.0.0,2457ab40d72d5a4ba99231938d7dc57a5c510230e5eb9dcf79cda8c1ce07cd6a,false,False,pending
+V,2,B_candidate,V_Fischer2017_M02,1.0.0,c8cc93147fcbd12e0cfc5a51deeff4c558c89ee5363173111b4c429e3af25d34,false,False,pending
+Cr,2,B_candidate,Cr_Fischer2017_M01,1.0.0,5873fa485002aca9f91ac73aecb4f66e09b7062f25f74663c5a46d36cd51e969,false,False,pending
+Cr,2,B_candidate,Cr_Fischer2017_M02,1.0.0,dc152fae5b3e21a5b42767179499103127010e21e3cc41fefb48befce713d96a,false,False,pending

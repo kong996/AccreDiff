@@ -1,0 +1,10 @@
+set_id,reference_id,element,status,raw_value,raw_unit,raw_unc,uncertainty_type,ppm,stated_width_ppm,linear_sd_ppm
+BSE_PO14,PalmeONeill2014,Ni,estimate,0.186,wt%,5,SD_percent,1860.0,93.0,93.0
+BSE_PO14,PalmeONeill2014,Co,estimate,102,ppm,5,SD_percent,102,5.1,5.1
+BSE_PO14,PalmeONeill2014,Mo,estimate,0.047,ppm,40,SD_percent,0.047,0.018799999999999997,0.018799999999999997
+BSE_PO14,PalmeONeill2014,Ru,estimate,0.0074,ppm,20,SD_percent,0.0074,0.0014800000000000002,0.0014800000000000002
+BSE_PO14,PalmeONeill2014,Ti,estimate,1265,ppm,10,SD_percent,1265,126.5,126.5
+BSE_PO14,PalmeONeill2014,Hf,estimate,0.3014,ppm,10,SD_percent,0.3014,0.030140000000000004,0.030140000000000004
+BSE_PO14,PalmeONeill2014,W,estimate,0.012,ppm,30,SD_percent,0.012,0.0036,0.0036
+BSE_PO14,PalmeONeill2014,V,estimate,86,ppm,5,SD_percent,86,4.3,4.3
+BSE_PO14,PalmeONeill2014,Cr,estimate,2520,ppm,10,SD_percent,2520,252.0,252.0
