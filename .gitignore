@@ -90,3 +90,8 @@ trace_test/
 ####################################
 *.whl
 *.tar.gz
+
+# Local AccreDiff development prefix
+/.integration/
+/.local-archive/
+/kong_2027_backup/
