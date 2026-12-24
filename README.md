@@ -1,14 +1,10 @@
 # AccreDiff
 
-[Quickstart 03 and 06](examples/quickstart/README.md) use the updated
-ForwardKDOSolver for pools with metal. The development Quickstart retains
-strictly pure, metal-free CI seeds as coreless bodies. Impactors without
-a core mix directly into the mantle. Rebuild 03 before 06 and 08. The local tag pre-equilibrium-fix-e14fbdb
-preserves the previous solver and reference tables. The [KE precision update](examples/quickstart/README.md) refreshes 03–08 after v1.2.0-dev.2.
+**Release candidate v1.2.0-rc.1** · Python package `1.2.0rc1` · [Upgrade and verification](docs/release_notes/v1.2.0.md) · [API compatibility](docs/rc_compat.md) · [Model status](docs/trace_elements/model_status.md)
 
-**Trace element test baseline `v1.2.0-dev.1`** · Python version `1.2.0.dev1` · [Current scope, independent review and test handoff](docs/trace_elements/README.md) · [Stable baseline and validation](docs/integration.md)
+Run [Quickstart 01–08](examples/quickstart/README.md) in order. Regenerate 03 before 06 and 08 when upgrading. The new example uses high-precision masses, whole-body inventories and an explicit coreless CI boundary. The nine-element workflow is available for development validation. Scientific qualification remains open.
 
-Phase 2 development is complete. Scientific qualification remains open. Use the trace outputs for diagnostics only. Citation and archive metadata refer to v1.1.0. The GMD instructions below describe the archived v1.0.1 tag.
+For the GMD benchmark, use the archived **v1.0.1** checkout. The existing citation and archive metadata refer to v1.1.0. See the [historical integration notes](docs/integration.md).
 
 AccreDiff is an open-source Python framework for coupling N-body accretion
 histories with multi-stage core-mantle differentiation calculations for
@@ -44,11 +40,12 @@ physics directly.
 
 AccreDiff requires Python 3.10 or later.
 
-Clone the repository:
+Clone the repository and select the release candidate when available. For a local review, use the checked-out candidate tree.
 
 ```bash
-git clone --branch v1.0.1 --depth 1 https://github.com/kong996/AccreDiff.git
+git clone https://github.com/kong996/AccreDiff.git
 cd AccreDiff
+git switch --detach v1.2.0-rc.1  # once published
 ```
 
 Install the package in editable mode:
@@ -75,7 +72,7 @@ conda activate accrediff
 Run the test suite from the repository root:
 
 ```bash
-python -m pytest -q
+python -m pytest -q tests
 ```
 
 Build the source and wheel distributions:
@@ -90,10 +87,10 @@ Check the installed package version:
 python -c "import accrediff as ad; print(ad.__version__)"
 ```
 
-For the GMD release described in the paper, this should print:
+Expected version for this candidate:
 
 ```text
-1.0.1
+1.2.0rc1
 ```
 
 ## Project Structure
@@ -102,7 +99,7 @@ For the GMD release described in the paper, this should print:
 AccreDiff/
 ├── src/accrediff/                    # Core Python package
 ├── examples/                         # Reproducible example workflows
-│   ├── quickstart/                   # Seven-step end-to-end workflow
+│   ├── quickstart/                   # Eight notebooks including trace elements
 │   ├── Cosmochemistry/               # Cosmochemical initialization examples
 │   ├── Accrection/                   # Accretion reconstruction examples
 │   ├── Impact/                       # Impact-regime examples
@@ -137,6 +134,7 @@ designed to be run in order:
 | `examples/quickstart/05_Impact_events.ipynb` | Assign impact regimes and equilibration pressure |
 | `examples/quickstart/06_Differentiation.ipynb` | Run multi-stage core-mantle differentiation |
 | `examples/quickstart/07_Comparison_bulk.ipynb` | Compare final model outputs with reference compositions |
+| `examples/quickstart/08_Trace_element_test.ipynb` | Audit nine-element inventories, sources, stages and radial distributions |
 
 Additional module-specific examples are provided in:
 
@@ -172,7 +170,7 @@ For complete workflows, use the notebooks in `examples/quickstart/`.
 
 ## Extension Modules
 
-AccreDiff v1.0.1 includes prototype extension modules that demonstrate the
+AccreDiff includes prototype extension modules that demonstrate the
 intended modular interface:
 
 - `src/accrediff/gas_migration.py`: Python-side gas-disk migration and torque

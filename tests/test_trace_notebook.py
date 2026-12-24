@@ -121,3 +121,38 @@ def test_invalid_unused_coefficient_is_rejected():
     params["Ni"][1] = (np.nan, 2700, -61)
     with pytest.raises(ValueError, match="nonfinite"):
         replay(ROOT, development=True, stop=0, coefficients=params)
+
+
+def test_quickstart_checkout_guard(monkeypatch, capsys):
+    import json
+    import re
+    import sys
+
+    import accrediff
+
+    directory = ROOT / "examples/quickstart"
+    notebooks = sorted(directory.glob("0[1-8]_*.ipynb"))
+    assert len(notebooks) == 8
+    monkeypatch.chdir(directory)
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    for path in notebooks:
+        first = json.loads(path.read_text(encoding="utf-8"))["cells"][1]
+        code = "".join(first["source"])
+        # Exercise the common bootstrap separately from plotting dependencies.
+        start = code.index("root = Path.cwd()")
+        end = code.index('print(f"AccreDiff', start)
+        bootstrap = code[start:end] + code[end:].splitlines()[0]
+
+        env = {"Path": Path, "sys": sys, "re": re}
+        exec(bootstrap, env)  # noqa: S102 - tracked bootstrap
+        label = f"AccreDiff {accrediff.__version__} · src/accrediff/__init__.py"
+        assert label in capsys.readouterr().out
+        assert label in str(first["outputs"])
+        with monkeypatch.context() as patch:
+            patch.setattr(accrediff, "__version__", "wrong")
+            with pytest.raises(RuntimeError, match="Restart"):
+                exec(bootstrap, env)  # noqa: S102 - tracked bootstrap
+        with monkeypatch.context() as patch:
+            patch.setattr(accrediff, "__file__", str(ROOT / "foreign/__init__.py"))
+            with pytest.raises(RuntimeError, match="Restart"):
+                exec(bootstrap, env)  # noqa: S102 - tracked bootstrap

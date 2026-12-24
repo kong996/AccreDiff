@@ -86,6 +86,28 @@ def _whole(root, predictions):
     return pd.DataFrame(rows)
 
 
+def _compensated(values):
+    """Reproduce the ordered compensated sums used by the frozen supply CSV."""
+    total = correction = 0.0
+    for value in values:
+        delta = float(value) - correction
+        updated = total + delta
+        correction = (updated - total) - delta
+        total = updated
+    return total
+
+
+def _supply_metrics(frame, by):
+    # Input inventory and origin checks run in evaluate_moru before grouping.
+    # pandas groupby reductions differ by rounding across releases.
+    columns = ["mass_kg", "bulk_mol"]
+    data = frame.groupby(by, dropna=False, sort=True)[columns].agg(_compensated)
+    for col, share in zip(columns, ("mass_share", "bulk_share"), strict=True):
+        total = data[col].sum(min_count=1)
+        data[share] = data[col] / total if total else float("nan")
+    return data.reset_index()
+
+
 def evaluate_moru(root, goal=4189, *, development=False, ru_mode=None):
     """Joint supply on identical histories. Full-panel scores require complete coverage."""
     events, sources, _ = trace_moru(
@@ -176,8 +198,7 @@ def evaluate_moru(root, goal=4189, *, development=False, ru_mode=None):
         )
         reasons[el] = frame.reason.iloc[0]
         for grouping, by in (("zone", ["zone"]), ("batch", ["join_index", "join_Myr"])):
-            data = metrics(frame, by)
-            data = data[by + ["mass_kg", "bulk_mol", "mass_share", "bulk_share"]]
+            data = _supply_metrics(frame, by)
             supply.append(
                 data.assign(
                     element=el, grouping=grouping, reservoir="whole_planet", **tag

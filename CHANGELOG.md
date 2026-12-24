@@ -4,6 +4,24 @@ All notable changes to AccreDiff are documented here.
 
 ## Unreleased
 
+## v1.2.0-rc.1 · Compatibility and distribution
+
+- Aligned package and notebook version checks. See [migration and installation](docs/release_notes/v1.2.0.md).
+- Separated the legacy note_02 composition export from the historical input used by downstream notebooks.
+- Included the KE patch and validation tools in source distributions. Existing archive identifiers remain unchanged.
+
+## v1.2.0-dev.3 · Nine-element development baseline
+
+- Increased KE mass and radius precision. Updated note_02 data and whole-body inventory accounting with the M1.4.14 Quickstart profile.
+- Kept verified pure CI seeds coreless and mixed metal-free impactors into the mantle.
+- Added mantle provenance, stages and radial distributions. Ru defaults to a configurable late veneer (0.005) with an independent Laurenz comparison. Side branches await delivery for Ru phase assignment.
+
+## v1.2.0-dev.2 · Equilibrium solver
+
+- Stabilized Si and oxygen calculations, conserved the reduction inventory and checked solutions against the original balances. Added the certified silicate-only boundary.
+
+## After v1.2.0-dev.1 · Reference corrections
+
 - Corrected BER abundances for Nb, Ta, V, W and Cr from mass fractions to wt%. Each numeric value increased by a factor of 100. Co was already in wt%.
 - Revised the IW−1.5 metal V reference from 3.86 × 10⁻⁵ to 3.86 × 10⁻⁴ wt% for consistency with V(III). This is a project correction to Fischer et al. (2017) Table S1. The original value and rationale are preserved in `constant.py`.
 - Recorded the [low-pressure differentiation benchmark](docs/trace_elements/README.md) for Co, V and Cr. The default partition coefficients are unchanged.

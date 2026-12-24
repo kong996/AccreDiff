@@ -1,6 +1,6 @@
 # Trace Element Extension 科学复核与测试交接
 
-**当前 Quickstart 开发验证**　develop 工作区在 v1.2.0-dev.2 后采用[无核 CI 方案 B](strict_equilibrium.md)。03 保留 271 个纯 CI 无核初始体，06 有 13 次无金属输入直接混幔。08 九元素三条谱系含 14 个无核初始体和 13 次混幔。08 默认采用 [Dauphas (2017)](https://doi.org/10.1038/nature20830) 的晚期增生假设。开发验证将其推广至三颗天体，按主链最终质量的最后 `f_lv=0.005` 计算 Ru 留幔量，跨界批次按质量切分。此前送达的 Ru 计入核，支系并入前仅记录总量，未分相量单列，不使用 RuO 预算。调节窗口不移动阶段 III 的 99.5% 分界。指定 `ru_model="Laurenz"` 可独立复算无硫分配及 RuO 预算。实验域外、Ti/Hf 完全亲石近似及 Mo 活度问题仍限制科学解释。重建顺序与运行入口见 [Quickstart](../../examples/quickstart/README.md)。
+**当前 Quickstart 开发验证**　[v1.2.0-rc.1 模型状态](model_status.md) 沿用 v1.2.0-dev.3 的[无核 CI 方案 B](strict_equilibrium.md)。03 保留 271 个纯 CI 无核初始体，06 有 13 次无金属输入直接混幔。08 九元素三条谱系含 14 个无核初始体和 13 次混幔。08 默认采用 [Dauphas (2017)](https://doi.org/10.1038/nature20830) 的晚期增生假设。开发验证将其推广至三颗天体，按主链最终质量的最后 `f_lv=0.005` 计算 Ru 留幔量，跨界批次按质量切分。此前送达的 Ru 计入核，支系并入前仅记录总量，未分相量单列，不使用 RuO 预算。调节窗口不移动阶段 III 的 99.5% 分界。指定 `ru_model="Laurenz"` 可独立复算无硫分配及 RuO 预算。实验域外、Ti/Hf 完全亲石近似及 Mo 活度问题仍限制科学解释。重建顺序与运行入口见 [Quickstart](../../examples/quickstart/README.md)。
 
 **历史开发基线**　分支 `feature/trace-elements`，测试基线标签 `v1.2.0-dev.1`，Python 版本 `1.2.0.dev1`。Phase 1 和 Phase 2 的开发验收已通过。Phase 3 科学运行资格尚未通过。可对照算法和检查库存，暂不能将模型输出用作正式行星预测、拟合排名或参数反演。没有发布 v1.2.0。
 

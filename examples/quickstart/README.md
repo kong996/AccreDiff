@@ -1,5 +1,17 @@
 ## 📓 Quickstart Notebooks
 
+### Running 01–08 in v1.2.0-rc.1
+
+Use a fresh kernel per notebook with the working directory set to
+`examples/quickstart`. The first cell gives this checkout's `src` directory
+priority and verifies the module path and package version against
+`pyproject.toml`. Restart the kernel after changing checkouts or updating
+the package. Saved outputs show the repository-relative module path.
+
+The RC retains the v1.2.0-dev.3 scientific assumptions. The nine-element
+results are for development validation. They do not authorize scientific
+production runs.
+
 ### KE precision update after v1.2.0-dev.2
 
 The 1,001 note_02 snapshots retain their original time, ID and orbital columns.
@@ -28,7 +40,7 @@ trace oxygen feedback remain open for scientific review.
 
 ### Default sulfur-free solver in 03 and 06
 
-Run 01–07 in order with the current checkout installed. The original
+Run 01–07 in order before replaying 08. The original
 ForwardKDOSolver.solve_x_for_KD_O now checks balances and residuals automatically.
 Rebuild 03 and 06 together. A previous CSV can carry O_L and conserved_zero
 while still assigning a metal phase to pure CI. Do not mix those tables with
@@ -73,7 +85,12 @@ describes the solver and its limits.
 
 ### Notebook regression
 
-The benchmark checks 01–07 against the current development tables.
+From the repository root with the example dependencies installed, run
+`python tools/check_quickstart.py`. The checker runs 01–08 in a temporary
+copy, verifies all six regenerated tables against the checkout and executes
+the trace-element assertions. To test an installed wheel of the same version,
+run `python -I tools/check_quickstart.py --installed` in its environment.
+This uses the installed module with the checkout's notebooks and data.
 
 ### Separate trace-element experiment
 

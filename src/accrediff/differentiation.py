@@ -87,7 +87,17 @@ def P_to_T(P):
 #**************************************************************************************************************************************
 class EarlyComUpdater:
     """
-    用于批量更新early_com DataFrame中各粒子的化学参数。
+    Update particle compositions in place on the caller's inventory basis.
+
+    Each species is a direct weighted sum of the endmember columns. With
+    mass fractions as weights, supply mol/kg of whole body for every endmember.
+    Mg-normalized ratios alone do not specify the molar inventory per kg.
+    m_ratio selects the weight columns (zone_ratio or zone). Disabling it
+    does not change units or normalize weights.
+
+    This general solver does not apply the Quickstart beta profile or skip
+    equilibration of pure CI. Use strict_quickstart.initialize_quickstart
+    for that development scenario with original source metadata.
     """
     def __init__(self, df, dict_com, keys_list, m_ratio=True, 
                  KD_oxygen: Literal["Rubie", "Fischer"] = "Rubie"  # 修改：加 Literal 类型注解
@@ -182,8 +192,9 @@ class EarlyComUpdater:
 class ForwardKDOSolver:
     """Fe–Ni–Si–O equilibrium using a dimensionless metal Fe fraction.
 
-    Legacy projection options are accepted for call compatibility. The
-    solver always checks physical inventories and never clips a solution.
+    nonneg, enforce_z_box and enforce_d_nonneg are deprecated compatibility
+    arguments. Their values remain readable but do not control the solver,
+    which always checks physical inventories and never clips a solution.
     Only the Rubie law permits a certified silicate-only result.
     """
 
@@ -238,8 +249,10 @@ class ForwardKDOSolver:
     ) -> KD_Result:
         """Solve and audit the original balances, or raise EquilibriumError.
 
-        grid_N is retained for callers of the former grid search. Only pass
-        conserved_zero=True when the upstream ledger proves an exact zero.
+        grid_N is deprecated and has no effect. max_iter defaults to 64.
+        Only pass conserved_zero=True when the upstream ledger proves an
+        exact zero. For a certified single phase KD_O_, iw and residual are
+        unavailable. Invalid inputs and unverified solves raise EquilibriumError.
         """
         from .strict_equilibrium import solve_strict
 

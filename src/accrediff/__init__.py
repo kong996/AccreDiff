@@ -1,6 +1,6 @@
 # accrediff/__init__.py
 
-__version__ = "1.2.0.dev1"
+__version__ = "1.2.0rc1"
 __author__ = "Zhihui Kong"
 __email__ = "kongzh0508@163.com"
 

@@ -95,3 +95,20 @@ def test_external_nico(tmp_path, capsys):
     p.write_text(HEADER + "a,Ni,5,2,3\nb,Co,2,1,1\n")
     with pytest.raises(SystemExit):
         release.main(args)
+
+
+def test_frozen_supply_export(tmp_path):
+    from hashlib import sha256
+
+    with release.snapshot() as root:
+        output = tmp_path / "Mo_Ru"
+        release.export(
+            root, "Mo_Ru", [4189, 2768, 4755], output, development=True, ru_mode=4
+        )
+        manifest = release.rows(root / "docs/trace_elements/Quickstart_KE/replay.csv")
+        expected = next(
+            entry["sha256"]
+            for entry in manifest
+            if entry["batch"] == "Mo_Ru" and entry["file"] == "supply.csv"
+        )
+        assert sha256((output / "supply.csv").read_bytes()).hexdigest() == expected

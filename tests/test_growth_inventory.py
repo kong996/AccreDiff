@@ -1,5 +1,6 @@
 """Run the notebook workflows without overwriting bundled example outputs."""
 import json
+from math import fsum
 from pathlib import Path
 
 import numpy as np
@@ -98,7 +99,16 @@ def test_mass_and_element_budgets(monkeypatch):
     mete = pd.read_csv("Tables/Meteorites_composition.csv", index_col=0)
     budget = pd.read_csv(EXAMPLES.parent / "docs/trace_elements/M1.4_mass_budget/M1.4.14_budget.csv")
     beta = budget.query("profile == 'quickstart'").set_index("zone").beta
-    bulk = early[[z + "_ratio" for z in ZONES]].values @ mete.mul(beta, axis=1).values.T
+    # Check each complete four-source sum without relying on platform BLAS.
+    weights = early[[z + "_ratio" for z in ZONES]].to_numpy(dtype=float)
+    components = mete.mul(beta, axis=1)[list(ZONES)].to_numpy(dtype=float)
+    assert np.isfinite(weights).all() and np.isfinite(components).all()
+    bulk = np.array([
+        [fsum(w * n for w, n in zip(row, species, strict=True))
+         for species in components]
+        for row in weights
+    ])
+    assert np.isfinite(bulk).all()
     np.testing.assert_allclose(list(map(atoms, bulk)), list(map(atoms, early[mete.index].values)),
                                rtol=0, atol=1e-12)
     errors, residuals, inherited = [], [], 0
