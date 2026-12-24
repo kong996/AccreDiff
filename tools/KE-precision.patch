@@ -1,0 +1,40 @@
+diff --git a/tools/KE.cpp b/tools/KE.cpp
+index aab1f10..6e3b75b 100755
+--- a/tools/KE.cpp
++++ b/tools/KE.cpp
+@@ -571,7 +571,7 @@ printf("T = %lld\n", tt);
+ 
+ 				aei(x, v, Msun + m, a, e, inc, Omega, w, Theta, E, M);
+ 
+-				fprintf(outputfile,"%.20g %d %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g %g %g\n", t, index, a, e, inc, Omega, w, Theta, E, M, m, r);
++				fprintf(outputfile,"%.20g %d %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g\n", t, index, a, e, inc, Omega, w, Theta, E, M, m, r);
+ 			}
+ 			fclose(inputfile);
+ 			fclose(outputfile);
+@@ -670,7 +670,7 @@ printf("N = %d\n", NN);
+ 
+ 					}
+ 					aei(x, v, Msun + m, a, e, inc, Omega, w, Theta, E, M);
+-					fprintf(outputfile,"%.20g %d %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g %g %g\n", t, index, a, e, inc, Omega, w, Theta, E, M, m, r);
++					fprintf(outputfile,"%.20g %d %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g\n", t, index, a, e, inc, Omega, w, Theta, E, M, m, r);
+ 				}
+ 			}
+ 			else{
+@@ -696,7 +696,7 @@ printf("%d\n", NN);
+ 						break;
+ 					}
+ 					aei(x, v, Msun + m, a, e, inc, Omega, w, Theta, E, M);
+-					fprintf(outputfile,"%.20g %d %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g %g %g ", t, index, a, e, inc, Omega, w, Theta, E, M, m, r);
++					fprintf(outputfile,"%.20g %d %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g ", t, index, a, e, inc, Omega, w, Theta, E, M, m, r);
+ 					
+ 					//planet j
+ 					fscanf (inputfile, "%d",&index);
+@@ -717,7 +717,7 @@ printf("%d\n", NN);
+ 						break;
+ 					}
+ 					aei(x, v, Msun + m, a, e, inc, Omega, w, Theta, E, M);
+-					fprintf(outputfile,"%d %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g %g %g\n", index, a, e, inc, Omega, w, Theta, E, M, m, r);
++					fprintf(outputfile,"%d %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g %.20g\n", index, a, e, inc, Omega, w, Theta, E, M, m, r);
+ 				}
+ 
+ 			}

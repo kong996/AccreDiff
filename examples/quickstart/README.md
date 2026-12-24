@@ -1,10 +1,50 @@
 ## 📓 Quickstart Notebooks
 
+### KE precision update after v1.2.0-dev.2
+
+The 1,001 note_02 snapshots retain their original time, ID and orbital columns.
+Columns 11 and 12 were regenerated from GENGA Out files with %.20g for mass and radius.
+03 and 04 use round-trip parsing. The archived Linux binary in the dataset predates this change.
+For new output, rebuild KE with the [precision patch](../../tools/KE-precision.patch)
+from the root of the corresponding GENGA source checkout.
+Run KE in a scratch directory containing the original Out files.
+
+```sh
+git apply /path/to/AccreDiff/tools/KE-precision.patch
+g++ -O2 -ffp-contract=off tools/KE.cpp -o /path/to/scratch/KE
+cd /path/to/scratch
+./KE -in note_02 -tmin 0 -tmax 6000000000 -step 6000000
+```
+
+The [trace input tables](../../docs/trace_elements/Quickstart_KE/) use the original
+source IDs with updated masses. For development validation, 03 mixes the
+Mg=1 vectors after multiplying by M1.4.14 Quickstart beta in mol Mg/kg.
+06 carries the differentiated inventory forward using the full body mass.
+03 and 06 report mol/kg of whole body. 07 reports ratios to MgO. 08 checks
+Ni against the same mass basis. Rebuild 03 before 06 even if the old CSV
+contains O_L. Run `python tools/check_mass_basis.py` from the repository root.
+The modeled major-element core fraction remains a proxy. Pressure gaps and
+trace oxygen feedback remain open for scientific review.
+
 ### Default sulfur-free solver in 03 and 06
 
 Run 01–07 in order with the current checkout installed. The original
 ForwardKDOSolver.solve_x_for_KD_O now checks balances and residuals automatically.
-Rebuild 03 before 06 if your CSV lacks O_L or conserved_zero.
+Rebuild 03 and 06 together. A previous CSV can carry O_L and conserved_zero
+while still assigning a metal phase to pure CI. Do not mix those tables with
+the current replay.
+
+**Quickstart B, after v1.2.0-dev.2.** 03 initializes a coreless body only when
+the full source ledger is pure CI, the input contains no metal and the mass
+and oxygen budgets close. CMF is zero. A zero reducing budget alone is
+insufficient. In 06, a verified coreless impactor mixes directly into the
+mantle when no target metal participates. The target core is retained.
+Receiving metal can give a coreless target its first core. The existing
+single-phase certificate still applies when a metal-bearing pool loses its
+metal during equilibration. See [Rubie et al. (2015), p. 22](https://arxiv.org/pdf/1410.3509#page=22)
+and [Dale et al. (2025), Table 2](https://doi.org/10.1016/j.epsl.2025.119334).
+These papers motivate the boundary assumption. The development replay
+does not add water or evolve volatiles.
 The local tag pre-equilibrium-fix-e14fbdb preserves the prior version.
 
 The optional in-memory diagnostic replay from this directory reads the 02 endmembers, the initial IDs, masses, mixing fractions and
@@ -16,15 +56,20 @@ import accrediff as ad
 
 strict = ad.run_strict_quickstart("Tables")
 d = strict.diagnostics
-print(d.groupby(["stage", "phase"]).size())
-print(d.loc[d.phase == "silicate_only",
+print(d.groupby(["stage", "phase", "no_metal_input"]).size())
+print(d.loc[(d.stage == "06") & d.no_metal_input,
             ["sheet", "row", "impactor_id", "P", "T", "target_kd", "lower_bound"]])
 print(d[["Ni_error", "Si_error", "O_error", "balance_rel"]].max())
 print(strict.events["planets_2"].tail(2))
 ```
 
-Rows are zero-based within each sheet. Saved notebook outputs are historical. The [numerical contract](../../docs/trace_elements/strict_equilibrium.md)
-explains the six single-phase outcomes and limits of the model.
+Rows are zero-based within each sheet. Of 1,244 initial states, 271 are
+coreless CI bodies. Of 264 impacts, 13 mix directly and 251 equilibrate
+two phases. The former six cases of certified phase loss now start with
+metal-free impactors, so none require the certificate. Exchange coefficients
+and two-phase IW are undefined for direct transfers. The
+[numerical contract](../../docs/trace_elements/strict_equilibrium.md)
+describes the solver and its limits.
 
 ### Notebook regression
 
@@ -32,7 +77,10 @@ The benchmark checks 01–07 against the current development tables.
 
 ### Separate trace-element experiment
 
-[08 — Ni and Co on 4189](08_Trace_element_test.ipynb) is a retained development example. Its step-by-step testing workflow is paused. Rerunning 08 uses the corrected 4189 history. Saved outputs retain the historical oxygen-equilibrium issue. Read the [scientific review and handoff](../../docs/trace_elements/README.md) before interpreting any results.
+[08 — Nine-element development validation](08_Trace_element_test.ipynb)
+retains the interactive Ni/Co example and the historical screens. Run the
+import cell followed by the nine-element section for all three targets.
+The v1.2.0-dev.2 tag predates the nine-element replay and the KE precision update.
 
 ---
 
@@ -187,7 +235,7 @@ This notebook classifies each post-disk collision event by melting type and esta
 
 **File:** `06_Differentiation.ipynb`
 
-This notebook simulates the multi-stage metal–silicate differentiation of growing planets by iterating through each impact event and solving for chemical equilibrium between metal and silicate phases.
+This notebook simulates the multi-stage metal–silicate differentiation of growing planets by iterating through all impacts. Pools receiving metal undergo metal–silicate equilibration. Coreless impactors deliver silicates directly to the mantle.
 
 **What you will learn:**
 - How to load early embryo bulk compositions from `03_embryo_bulk_composition.csv`
@@ -239,3 +287,85 @@ This notebook compares the modeled final planet compositions against the bulk co
 | `df_Mars_bulk_mg` | Mars Mg-normalized reference composition |
 | `df_planets_Earth` | Planet + Mars compositions normalized to Earth bulk |
 | `./Tables/07_bulk_comparison.csv` | Exported Mg-normalized planet compositions |
+
+### Low-pressure coefficient extension (development scenario)
+
+Use `replay(root, goal, development=True, extend_low=True)` in
+`accrediff.trace_elements.quickstart` for Co and the same arguments to
+`accrediff.trace_elements.vcr_history.replay_vcr` for V and Cr including Co.
+For two-phase exchange at 0 < P < 5 GPa use the existing M01 coefficients
+in log10(KD) = a + (b + c P)/T with T in K. M02 starts at 5 GPa.
+Original pressure support remains recorded. Co extends over (3.5, 5),
+V and Cr over (0, 0.5) and (3, 5) GPa. The *_extrapolated flags refer to
+local exchange only. Descendants can inherit upstream extrapolation.
+The default comparison retains the strict pressure screen. Ni, upper bounds,
+single-phase rules and the formal parameter registry are unchanged.
+
+The low-pressure comparison in 08 uses `extended_mantle_sources(root, goal, development=True,
+extend_low=True)` from `accrediff.trace_elements.terminal` for the three default
+histories. Its five outputs are per-origin inventories, terminal totals,
+endmember shares, accretion-stage shares and the radial CDF. Co, V base, V S3,
+Cr base and Cr S3 are separate populations. All shares use the final mantle
+inventory. Retention uses whole-body supply. Local extrapolation counts exclude
+single-phase transfers. The LGI partition is absent for 4755.
+
+### Nine-element development replay after v1.2.0-dev.2
+
+`nine_report(root, goal, development=True, model="full", ru_model="Dauphas", f_lv=0.005)` in
+`accrediff.trace_elements.nine_dev` follows the complete trees of 4189,
+2768 and 4755. The three trees contain 267 starting bodies and 264 impacts.
+The strict 03/06 solver continues to determine the major phases.
+The development distributions use the existing low-pressure extension,
+the V/Cr base variant and Ti/Hf D=0 with mandatory finite-D comparisons.
+Inspect `sensitivity` before interpreting Ti or Hf. Some finite-D runs
+exceed the original acceptance thresholds.
+
+For Mo and W, the full scenario uses [Huang et al. (2021)](https://doi.org/10.1016/j.gca.2021.06.031)
+Table 2 and the [Ma (2001)](https://doi.org/10.1007/s11663-001-0011-0)
+activity equations at infinite tracer dilution. Ni enters the denominator.
+Explicit Ni interactions are omitted. The structural proxy uses
+2 (MgO + CaO + FeO + NiO − Al2O3) / (SiO2 + 2 Al2O3) in moles.
+Its extension to P ≥ 25 GPa is flagged. The pyrolite scenario fixes
+NBO/T at 2.7. The S3 scenario changes only the Mo activity correction to
+log K − log KD = −log γFe, matching the supplement approximately. The
+published Mo calibration remains unresolved. The activity contrast and
+the structural contrast must be evaluated separately.
+
+The default Ru calculation adopts the late veneer assumption of
+[Dauphas (2017)](https://doi.org/10.1038/nature20830). Set `0 < f_lv <= 1`
+in the nine-element section and rerun that section. The mantle retains
+Ru supplied in the last `f_lv` of final whole-body mass. For a main-branch
+delivery spanning cumulative mass fractions [u, v], each origin in it
+contributes a fraction `max(0, v - max(u, 1 - f_lv)) / (v - u)` of its
+bulk Ru to the mantle. The rest is assigned to the core for accounting.
+Ru on a side branch stays in `unassigned_mol` until delivery, with undefined
+phase inventories. This calculation uses no RuO reserve or equilibrium D.
+Stage boundaries remain at 0.60 and 0.995. Stage contributions use only
+the overlap with the retained part of each delivery.
+
+Choose `ru_model="Laurenz"` for the independent Ru comparison in 08.
+This sulfur-free development scenario uses the [Rubie et al.
+supplement, Table S1](https://www.oca.eu/images/LAGRANGE/pages_perso/morby/papers/P198.pdf#page=48)
+with log10 KD⁰ = 0.74 + (12760 − 63 P)/T and a divalent Ru assumption.
+Every ordinary Laurenz calculation is marked as an extrapolation. A maximum
+RuO oxygen reserve is carved out of unspecified passive mass once per
+source. Oxygen ledger entries exclude native Ni and other major oxides.
+The Ru reserve in kg and remaining mass in kg are event totals repeated
+across elements. Never sum those columns across the nine rows.
+
+The three lineages contain 14 coreless initial bodies and 13 direct
+mantle additions. All elements except late veneer Ru follow the major phase boundary.
+At line 5538 the metal-free impactor 5186 delivers its equilibrating elements to the
+mantle of 6243. At line 5641 a metal-bearing impactor gives 6291 its first
+core. The strict table records these events as coreless_initial and
+direct_mantle_mix. The strict=True option tests the legacy Ni-rich
+rejection rule. Neither those pools nor inherited blocks occur in these
+three histories. Domain flags are marginal diagnostics and do not certify
+joint experimental support.
+
+Events use absolute mol, mantle ppm by mass on the major CMF proxy, and
+local molar D for Mo/W and Laurenz Ru where defined. D_mass_final compares terminal
+core and mantle mass concentrations. Source, zone, stage and radial
+fractions refer to surviving mantle inventory. Retention refers to total
+supply. Stage IIa and IIb subdivide II. All scenarios remain ineligible
+for formal scientific runs.

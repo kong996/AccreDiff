@@ -40,7 +40,7 @@ def evaluate_nico(root, goal=4189, *, development=False):
     end = events.iloc[-1]
     if end.target != goal or events.approved.any():
         raise ValueError("unexpected development history")
-    raw = verified_table(root, "M1.7_coupling/M1.7.2_sources.csv")
+    raw = verified_table(root, "Quickstart_KE/sources.csv")
     expected = raw[raw.goal == goal].copy()
     expected["mass_kg"] = expected.mass_Mearth * M_EARTH_KG
     docs = Path(root) / "docs/trace_elements"

@@ -185,25 +185,22 @@ def test_collision():
 
 @pytest.mark.parametrize(
     "goal,n,k,valid",
-    [(4189, 285, 1052, 260), (2768, 193, 444, 176), (4755, 53, 101, 49)],
+    [(4189, 285, 1052, 260), (2768, 193, 444, 177), (4755, 53, 101, 49)],
 )
-def test_real(goal, n, k, valid):
+def test_real(goal, n, k, valid, coreless_events):
     h, l = replay_moru(ROOT, goal, development=True, ru_mode=4)
     assert len(h) == n and len(l) == k and h.iloc[-1].origins == k
     assert h.delta_logKD_dilute.count() == valid
+    # The beta-weighted 2768 line-5359 crosses the dilute Fe threshold.
+    assert h.delta_logKD_dilute.notna().equals(h.X_Fe.gt(0.75))
+    if goal == 2768:
+        assert h.set_index("key").at["line-5359", "X_Fe"] > 0.75
     assert (h.Mo_phase_status == "blocked").all()
     assert h.Jennings_flags.str.contains("missing_Na2O").all()
     assert not any(("mantle" in c or "core" in c) for c in h.columns)
     assert (h.Ru_mode == 4).all()
     single = h.phase.eq("silicate_only")
-    assert (
-        set(h.loc[single, "key"])
-        == {
-            4189: {"line-5267"},
-            2768: {"line-5551", "line-5770", "line-5780"},
-            4755: {"line-5277", "line-5529"},
-        }[goal]
-    )
+    assert set(h.loc[single, "key"]) == coreless_events[goal]
     assert h.loc[~single, ["X_S", "X_C"]].eq(0).all().all()
     for flag in ("Jennings_flags", "Huang_flags"):
         assert h[flag].str.contains("no_two_phase").equals(single)
@@ -213,7 +210,7 @@ def test_real(goal, n, k, valid):
     assert h.loc[single, missing].isna().all().all()
     # Compare independent initial carrier ledger to all three final masses.
     frozen = pd.read_csv(
-        DOC / "M1.7_coupling/M1.7.2_initial.csv", float_precision="round_trip"
+        DOC / "Quickstart_KE/initial.csv", float_precision="round_trip"
     )
     frozen = frozen[frozen.carrier.isin(l.carrier_at_cut)]
     for el in ["Mo", "Ru"]:

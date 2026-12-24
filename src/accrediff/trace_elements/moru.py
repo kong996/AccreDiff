@@ -66,9 +66,7 @@ def sources(root, goal):
     composition = table[table.profile == "quickstart"].set_index(
         "zone", verify_integrity=True
     )
-    raw = pd.read_csv(
-        docs / "M1.7_coupling/M1.7.2_sources.csv", float_precision="round_trip"
-    )
+    raw = pd.read_csv(docs / "Quickstart_KE/sources.csv", float_precision="round_trip")
     leaves = raw.loc[raw.goal == goal].copy()
     if leaves.empty or leaves.origin.duplicated().any() or leaves.origin.isna().any():
         raise ValueError("invalid leaf history")

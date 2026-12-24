@@ -16,9 +16,9 @@ DOC = ROOT / "docs/trace_elements"
 
 @pytest.mark.parametrize(
     "goal,n,ok,below,gap",
-    [(4189, 285, 68, 123, 0), (2768, 193, 47, 70, 15), (4755, 53, 15, 19, 5)],
+    [(4189, 285, 77, 123, 0), (2768, 193, 58, 70, 15), (4755, 53, 17, 19, 5)],
 )
-def test_real(goal, n, ok, below, gap):
+def test_real(goal, n, ok, below, gap, new_vcr_states, coreless_events):
     b, d, s, h, c, l = evaluate_vcr(ROOT, goal, development=True)
     assert len(b) == 6 and len(d) == 8 and len(s) == len(h) == 4
     assert d.status.eq("blocked").all() and not d.prediction_available.any()
@@ -42,32 +42,56 @@ def test_real(goal, n, ok, below, gap):
             )
             < 1e-12
         )
-    old = pd.read_csv(DOC / "Stage_B_V_Cr/checks.csv")
+    old = pd.read_csv(
+        DOC / f"Stage_A_V_Cr/{goal}_sources.csv", float_precision="round_trip"
+    ).set_index("origin")
+    masses = (
+        pd.read_csv(DOC / "Quickstart_KE/sources.csv", float_precision="round_trip")
+        .query("goal==@goal")
+        .set_index("origin")
+        .mass_Mearth
+    )
     for el, frame in c.groupby("element"):
         tab = frame.set_index("branch")
         assert frame.states.sum() == n and frame.continuous.sum() == ok
         assert tab.at["below", "states"] == below and tab.at["gap", "states"] == gap
         assert abs(frame.initial_supply_share.sum() - 1) < 1e-12
-        row = old[(old.goal == goal) & (old.element == el)].iloc[0]
+        amounts = old[el + "_bulk_mol"] * masses / old.mass_Mearth
+        outside = ~old[el + "_initial_branch"].isin(["M01", "M02"])
         assert (
             abs(
                 tab.loc[["below", "gap", "above"], "initial_supply_share"].sum()
-                - row.initial_outside_share
+                - amounts[outside].sum() / amounts.sum()
             )
             < 1e-12
         )
-    assert len(l) == 4 * ok and l.scope.eq("subtree_only").all()
+    assert (
+        len(l) == 4 * ok - 2 * len(coreless_events[goal] & new_vcr_states[goal])
+        and l.scope.eq("subtree_only").all()
+    )
     assert not l.formal_eligible.any()
     ref = pd.read_csv(DOC / f"Stage_A_V_Cr/{goal}_events.csv").set_index("key")
-    assert set(l.state_key) == set(ref[ref.status == "development_only"].index)
-    # The strict local composition shifts both S3 interactions at line 5278.
-    if goal == 4189:
-        ref.at["line-5278", "S3_V_logKD"] = -2.1717702903987246
-        ref.at["line-5278", "S3_Cr_logKD"] = -1.0922575198937776
+    assert (
+        set(l.state_key)
+        == set(ref[ref.status == "development_only"].index) | new_vcr_states[goal]
+    )
+    ref = (
+        pd.read_csv(DOC / "Quickstart_KE/vcr_local.csv", float_precision="round_trip")
+        .query("goal==@goal")
+        .set_index("key")
+    )
     for r in l.itertuples():
         a = ref.loc[r.state_key]
         assert r.V_n == 3 and r.Cr_n == 2
         for el, power in [("V", 0.75), ("Cr", 0.5)]:
+            if r.state_key in coreless_events[goal]:
+                assert (
+                    pd.isna(r.IW_X)
+                    and pd.isna(getattr(r, el + "_logDX"))
+                    and r.delta_IW == 0
+                )
+                assert pd.isna(a[r.model + "_" + el + "_logKD"])
+                continue
             assert (
                 abs(
                     getattr(r, el + "_logDX")
@@ -88,13 +112,13 @@ def test_real(goal, n, ok, below, gap):
             assert abs(log10(r.silicate_V_Cr / expect)) < 1e-10
     if goal == 4189:
         assert abs(h.iloc[0].required_RV_over_RCr - 1.541186) < 1e-6
-        assert "line-5267" not in set(l.state_key)
+        assert set(l.loc[l.state_key == "line-5267", "model"]) == {"S3", "base"}
         x = l[(l.state_key == "line-5318") & (l.model == "S3")].set_index("delta_IW")
         assert (
             x.at[-1, "silicate_V_Cr"] < x.at[0, "silicate_V_Cr"]
             and x.at[1, "silicate_V_Cr"] < x.at[0, "silicate_V_Cr"]
         )
-        assert abs(x.at[-1, "V_zone_max"] - 0.020004693289) < 1e-10
+        assert abs(x.at[-1, "V_zone_max"] - 0.019653104517012784) < 1e-10
 
 
 def test_lab():

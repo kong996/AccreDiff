@@ -36,8 +36,8 @@ def test_growth_workflow(tmp_path, monkeypatch):
     source = pd.read_csv(ACC / "Tables/note_02_source.csv", index_col="i")
     assert list(result.index) == [4189, 4755]
     for pid, label, count, times, tau in [
-        (4189, "Earth_like", 158, [7.840356, 35.396990, 35.627806], 19.06458),
-        (4755, "Mars_like", 31, [5.277528, 7.272615, 11.066639], 5.48245),
+        (4189, "Earth_like", 158, [7.840295, 35.396989, 35.627805], 19.06453),
+        (4755, "Mars_like", 31, [5.277535, 7.272617, 11.066720], 5.48246),
     ]:
         branch = env[label]
         row = result.loc[pid]
@@ -96,7 +96,9 @@ def test_mass_and_element_budgets(monkeypatch):
     exec(code[7], env)
     early = env["early_components"].set_index("i")
     mete = pd.read_csv("Tables/Meteorites_composition.csv", index_col=0)
-    bulk = early[[z + "_ratio" for z in ZONES]].values @ (mete / mete.sum()).values.T
+    budget = pd.read_csv(EXAMPLES.parent / "docs/trace_elements/M1.4_mass_budget/M1.4.14_budget.csv")
+    beta = budget.query("profile == 'quickstart'").set_index("zone").beta
+    bulk = early[[z + "_ratio" for z in ZONES]].values @ mete.mul(beta, axis=1).values.T
     np.testing.assert_allclose(list(map(atoms, bulk)), list(map(atoms, early[mete.index].values)),
                                rtol=0, atol=1e-12)
     errors, residuals, inherited = [], [], 0

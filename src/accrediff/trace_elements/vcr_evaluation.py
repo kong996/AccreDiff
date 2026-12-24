@@ -77,22 +77,24 @@ def _local(events, phases, redox):
     ok = events[events.status == "development_only"].set_index(
         "key", verify_integrity=True
     )
-    if set(ok.index) != set(phases.state_key) or set(ok.index) != set(redox.state_key):
+    two = ok.index[ok.phase == "two_phase"]
+    if set(ok.index) != set(phases.state_key) or set(two) != set(redox.state_key):
         raise ValueError("subtree scope mismatch")
     changes = redox.set_index(
         ["state_key", "element", "delta_IW"], verify_integrity=True
     )
-    if len(changes) != 4 * len(ok):
+    if len(changes) != 4 * len(two):
         raise ValueError("incomplete sensitivity")
     grouped = phases.groupby(["state_key", "model", "element"])
     if len(grouped) != 4 * len(ok):
         raise ValueError("incomplete paired phases")
     records = []
     for key, r in ok.iterrows():
-        if r.inherited or r.local_status != "pressure_ok":
+        single = r.phase == "silicate_only"
+        if r.inherited or (not single and r.local_status != "pressure_ok"):
             raise ValueError("inherited domain failure")
         identities = None
-        for model, offsets in (("base", (0,)), ("S3", (0, -1, 1))):
+        for model, offsets in (("base", (0,)), ("S3", (0,) if single else (0, -1, 1))):
             for delta in offsets:
                 item = {
                     "state_key": key,
@@ -102,7 +104,7 @@ def _local(events, phases, redox):
                     "target": r.target,
                     "P_GPa": r.P_GPa,
                     "origins": r.origins,
-                    "IW_X": r[model + "_IW_X"] + delta,
+                    "IW_X": None if single else r[model + "_IW_X"] + delta,
                     "scope": "subtree_only",
                     "formal_eligible": False,
                 }
@@ -123,14 +125,18 @@ def _local(events, phases, redox):
                             raise ValueError("inconsistent source identities")
                         identities = current
                     branch = pressure(el, r.P_GPa)
-                    if branch not in ("M01", "M02") or branch != r[el + "_branch"]:
+                    if (not single and branch not in ("M01", "M02")) or branch != r[
+                        el + "_branch"
+                    ]:
                         raise ValueError("invalid experimental branch")
                     mantle = fsum(src.mantle_mol)
                     check(r[name + "mantle_mol"], mantle, 1e-10)
                     check(r[el + "_bulk_mol"], fsum(src.bulk_mol), 1e-10)
                     item[el + "_branch"] = branch
                     item[el + "_n"] = n
-                    item[el + "_logDX"] = log_d(el, r[name + "logKD"], item["IW_X"])
+                    item[el + "_logDX"] = (
+                        None if single else log_d(el, r[name + "logKD"], item["IW_X"])
+                    )
                     if delta:
                         change = changes.loc[key, el, delta]
                         check(10 ** (-n * delta / 4), change.D_factor)
@@ -193,7 +199,7 @@ def evaluate_vcr(root, goal=4189, *, development=False):
     levels = verified_table(root, "M1.8_applicability/eligibility.csv").set_index(
         "element"
     )
-    raw = verified_table(root, "M1.7_coupling/M1.7.2_sources.csv")
+    raw = verified_table(root, "Quickstart_KE/sources.csv")
     expected = raw[raw.goal == goal].copy()
     expected["mass_kg"] = expected.mass_Mearth * M_EARTH_KG
     data = verified_table(root, "M1.4_mass_budget/M1.4.14_elements.csv")

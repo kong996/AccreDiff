@@ -60,8 +60,13 @@ def interaction(element, t, xi, xo, xsi):
     return term(xo, eo), term(xsi, esi)
 
 
-def base_log_kd(element, p, t):
-    if pressure(element, p) not in ("M01", "M02"):
+def calculation_branch(element, p, extend_low):
+    support = pressure(element, p)
+    return "M01" if extend_low is True and 0 < p < 5 else support
+
+
+def base_log_kd(element, p, t, *, extend_low=False):
+    if calculation_branch(element, p, extend_low) not in ("M01", "M02"):
         raise ValueError(f"{element} outside pressure domain")
     if not isfinite(t) or t <= 0:
         raise ValueError("temperature")
@@ -109,8 +114,10 @@ class Result:
     residual_fraction: float
 
 
-def solve(local, amounts, *, development=False, corrected=True, fixed=False):
-    """S4 simultaneous log-odds update. No off-domain or automatic fallback."""
+def solve(
+    local, amounts, *, development=False, corrected=True, fixed=False, extend_low=False
+):
+    """S4 simultaneous log-odds update. Low-pressure extension requires explicit selection."""
     if development is not True:
         raise PermissionError("V/Cr parameters not approved")
     if set(amounts) != set(VALENCE):
@@ -120,7 +127,7 @@ def solve(local, amounts, *, development=False, corrected=True, fixed=False):
     zero = {k: Pair(0, 0) for k in VALENCE}
     if not active:
         return Result(zero, {}, local.iw(local.metal, local.silicate), 0, 0, 0)
-    base = {k: base_log_kd(k, local.p, local.t) for k in active}
+    base = {k: base_log_kd(k, local.p, local.t, extend_low=extend_low) for k in active}
 
     def evaluate(parts):
         m, s = local.metal, local.silicate
@@ -179,12 +186,25 @@ def solve(local, amounts, *, development=False, corrected=True, fixed=False):
             raise ArithmeticError("V/Cr stalled")
 
 
-def merge(local, target, impactor, *, u, v, free_o, development=False, corrected=True):
+def merge(
+    local,
+    target,
+    impactor,
+    *,
+    u,
+    v,
+    free_o,
+    development=False,
+    corrected=True,
+    extend_low=False,
+):
     """Recombine four reservoirs, with n/2 passive oxygen per mantle cation."""
     positive(u, v, 1 - u, 1 - v, free_o)
     mantle = {k: v * target[k].mantle + impactor[k].mantle for k in VALENCE}
     q = {k: mantle[k] + u * impactor[k].core for k in VALENCE}
-    eq = solve(local, q, development=development, corrected=corrected)
+    eq = solve(
+        local, q, development=development, corrected=corrected, extend_low=extend_low
+    )
     out = {}
     for k, part in eq.phases.items():
         a, b = target[k], impactor[k]
@@ -202,3 +222,31 @@ def merge(local, target, impactor, *, u, v, free_o, development=False, corrected
         raise ValueError("insufficient passive oxygen")
     check(free_o + bound(target) + bound(impactor), remaining + bound(out))
     return out, remaining, eq
+
+
+def merge_silicate(target, impactor, *, phase, u, v, free_o, development=False):
+    """Oxidize only participating core V(III) and Cr(II) in a certified pool."""
+    if development is not True:
+        raise PermissionError("V/Cr parameters not approved")
+    if phase != "silicate_only" or any(
+        set(x) != set(VALENCE) for x in (target, impactor)
+    ):
+        raise ValueError("missing single-phase certificate or inventory")
+    positive(u, v, 1 - u, 1 - v, free_o)
+    # Mantle cations arrive already bound. Never obtain the oxygen debit
+    # by subtracting two large, almost identical bound inventories.
+    net = fsum(n / 2 * (u * impactor[k].core) for k, n in VALENCE.items())
+    if net > free_o:
+        raise ValueError("insufficient passive oxygen")
+    out = {}
+    for k in VALENCE:
+        a, b = target[k], impactor[k]
+        out[k] = Pair(a.core + (1 - u) * b.core, fsum((a.mantle, b.mantle, u * b.core)))
+        check(a.total + b.total, out[k].total)
+    remaining = free_o - net
+    bound_before = fsum(
+        n / 2 * (target[k].mantle + impactor[k].mantle) for k, n in VALENCE.items()
+    )
+    bound_after = fsum(n / 2 * out[k].mantle for k, n in VALENCE.items())
+    check(free_o + bound_before, remaining + bound_after)
+    return out, remaining, net

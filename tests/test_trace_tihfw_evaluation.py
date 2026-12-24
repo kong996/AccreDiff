@@ -37,6 +37,22 @@ def test_real(goal, n):
     oracle = oracle[(oracle.goal == goal) & (oracle.snapshot == "end")].set_index(
         ["element", "model", "run"]
     )
+    inputs = pd.read_csv(
+        DOC / "Quickstart_KE/sources.csv", float_precision="round_trip"
+    ).query("goal==@goal")
+    abundances = (
+        pd.read_csv(DOC / "M1.4_mass_budget/M1.4.14_elements.csv")
+        .query("profile=='quickstart'")
+        .set_index("zone")
+    )
+    from accrediff.constant import M_EARTH_KG
+
+    d0 = {
+        el: (inputs.mass_Mearth * inputs.zone.map(abundances[el])).sum()
+        * M_EARTH_KG
+        / Elements[el]
+        for el in ("Ti", "Hf")
+    }
     history, reports = replay_tihfw(ROOT, goal, development=True)
     current = reports[reports.snapshot == "end"].set_index(
         ["element", "comparison", "run"]
@@ -61,7 +77,7 @@ def test_real(goal, n):
             else:
                 ratio = (
                     current.at[(el, "D0_vs_finite_" + r.model, r.run), "reference_mol"]
-                    / oracle.at[(el, "D0", "D0"), "mantle_mol"]
+                    / d0[el]
                 )
                 assert abs(log10(ratio) - r.delta_vs_D0_dex) < 1e-12
     for r in h.itertuples():
@@ -79,24 +95,28 @@ def test_real(goal, n):
             )
     if goal == 4189:
         base = s[s.model == "D0"].set_index("set_id")
-        # D0 mantle inventory stays fixed. The strict major-element solution
+        # KE precision changes the source weights. The major-element solution
         # changes the mantle mass denominator, so check both histories.
         old = pd.read_csv(
             DOC / "Stage_A_Ti_Hf_W/4189_events.csv", float_precision="round_trip"
         )
         refs = d[(d.model == "D0") & (d.set_id == "BSE_PO14")].set_index("element")
 
-        def rmse(end):
+        def rmse(end, historical=False):
             sil_kg = end.mass_kg * (1 - end.CMF)
             errors = []
             for el in ("Ti", "Hf"):
-                mass_g = oracle.at[(el, "D0", "D0"), "mantle_mol"] * Elements[el]
+                mass_g = (
+                    oracle.at[(el, "D0", "D0"), "mantle_mol"] if historical else d0[el]
+                ) * Elements[el]
                 errors.append(
                     log10(mass_g * 1000 / sil_kg / refs.at[el, "reference_ppm"])
                 )
             return np.sqrt(np.mean(np.square(errors)))
 
-        assert rmse(old.iloc[-1]) == pytest.approx(0.12751151531790403, abs=1e-12)
+        assert rmse(old.iloc[-1], historical=True) == pytest.approx(
+            0.12751151531790403, abs=1e-12
+        )
         assert base.at["BSE_PO14", "diagnostic_log_rmse"] == pytest.approx(
             rmse(history.iloc[-1]), abs=1e-12
         )
@@ -112,7 +132,7 @@ def test_real(goal, n):
                 h[h.model == "D0"]
                 .set_index("set_id")
                 .at["BSE_PO14", "required_W_retention"]
-                - 0.04083227867257544
+                - 0.040832278900665445
             )
             < 1e-12
         )

@@ -123,7 +123,7 @@ def evaluate_moru(root, goal=4189, *, development=False, ru_mode=None):
         "run": f"quickstart-{goal}",
         "domain_version": "M1.5.2",
     }
-    raw = verified_table(root, "M1.7_coupling/M1.7.2_sources.csv")
+    raw = verified_table(root, "Quickstart_KE/sources.csv")
     expected = raw[raw.goal == goal].copy()
     expected["mass_kg"] = expected.mass_Mearth * M_EARTH_KG
     table = verified_table(root, "M1.4_mass_budget/M1.4.14_elements.csv")

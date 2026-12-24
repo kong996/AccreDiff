@@ -128,7 +128,7 @@ def _subtrees(events, leaves, meta):
                 )
                 frame = metrics(src)
                 output.append(frame)
-                if model != "S3":
+                if model != "S3" or r.phase == "silicate_only":
                     continue
                 for delta in (-1, 1):
                     changed = shifted(t, el, delta)
@@ -159,12 +159,19 @@ def _subtrees(events, leaves, meta):
                             .max(),
                         )
                     )
-    return pd.concat(output, ignore_index=True), pd.DataFrame(sensitivity)
+    redox = (
+        pd.DataFrame(sensitivity)
+        if sensitivity
+        else pd.DataFrame(columns=["state_key", "element", "delta_IW"])
+    )
+    return pd.concat(output, ignore_index=True), redox
 
 
-def trace_vcr(root, goal=4189, *, development=False):
+def trace_vcr(root, goal=4189, *, development=False, extend_low=False):
     """Return events, whole-body snapshots, stages, eligible phases and local redox tests."""
-    history, leaves = replay_vcr(root, goal, development=development)
+    history, leaves = replay_vcr(
+        root, goal, development=development, extend_low=extend_low
+    )
     main = pd.read_csv(
         Path(root) / "docs/trace_elements/M1.7_coupling/M1.7.1_main.csv",
         float_precision="round_trip",
@@ -177,6 +184,8 @@ def trace_vcr(root, goal=4189, *, development=False):
         "simulation": "quickstart",
         "composition": "M1.4.14-quickstart",
     }
+    if extend_low is True:
+        meta["pressure_policy"] = "extend_low"
     events = versions(history, goal).assign(**meta, approved=False)
     keys = snapshot_keys(events, main[main.target == goal], lgi)
     _coverage(events, leaves)
@@ -187,6 +196,52 @@ def trace_vcr(root, goal=4189, *, development=False):
         keys,
     )
     events = events.assign(**pd.DataFrame(errors).to_dict("list"))
+    if extend_low is True:
+        # Use the independently checked forward and adjoint transfers, including
+        # bypassed metal and the inherited mantle of each incoming body.
+        if not events.status.eq("development_only").all():
+            raise ValueError("incomplete V/Cr history")
+        phases, redox = _subtrees(events, leaves, meta)
+        snapshots, contributions = [], []
+        for label, key in keys.items():
+            part = phases.loc[phases.state_key == key].copy()
+            part["snapshot"] = label
+            part["reason"] = ""
+            joined = (
+                leaves
+                if label == "end"
+                else leaves[leaves.join_index < lgi + int(label == "post")]
+            )
+            if set(joined.index) != ids[label]:
+                raise ValueError("V/Cr join mismatch")
+            check(
+                events.set_index("key").at[key, "mass_kg"], joined.mass_kg.sum(), 1e-10
+            )
+            expected = set(joined.origin)
+            for (el, model), src in part.groupby(["element", "model"]):
+                if set(src.origin) != expected or src.origin.duplicated().any():
+                    raise ValueError("incomplete V/Cr ancestry")
+                if label == "end":
+                    contributions.append(
+                        stages(src, lgi).assign(
+                            **meta,
+                            element=el,
+                            model=model,
+                            snapshot=label,
+                            status="development_only",
+                            reason="",
+                        )
+                    )
+            if len(part) != 4 * len(expected):
+                raise ValueError("missing V/Cr phase snapshot")
+            snapshots.append(part)
+        return (
+            events,
+            pd.concat(snapshots, ignore_index=True),
+            pd.concat(contributions, ignore_index=True),
+            phases,
+            redox,
+        )
     lookup = events.set_index("key")
     frames = []
     summaries = []

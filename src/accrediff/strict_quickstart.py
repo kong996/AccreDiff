@@ -1,7 +1,7 @@
 """Strict, in-memory 03 → 06 replay, independent of the archived GMD tables.
 
-The extensive quantities used during impacts are the normalized amounts of
-Quickstart times mass in Earth units. They are not absolute moles or kg.
+Species are mol/kg of whole body. During impacts we factor out the common
+Earth mass in kg, restoring it only when absolute mol are required.
 """
 
 from dataclasses import dataclass
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .chemistry import KDCalculator
+from .chemistry import KDCalculator, MolarMassCalculator
 from .differentiation import ForwardKDOSolver, KD_Params
 
 MANTLE = ("MgO", "Al2O3", "CaO", "FeO", "NiO", "SiO2")
@@ -60,6 +60,24 @@ def _balance(before, after):
     return max(errors)
 
 
+def coreless_initial(row):
+    """Identify an unmixed, metal-free CI seed from its source ledger and inventory.
+
+    Only the comparison of two independent measurements of total mass allows
+    roundoff. A positive contribution from any other zone excludes this branch.
+    """
+    if row["CI_ratio"] != 1 or any(row[z + "_ratio"] != 0 for z in ZONES[:-1]):
+        return False
+    if (
+        not 0 < row["m_e"] < float("inf")
+        or not 0 < row["CI"] < float("inf")
+        or abs(row["CI"] - row["m_e"]) > 1e-12 * row["m_e"]
+        or any(row[z] != 0 for z in ZONES[:-1])
+    ):
+        raise ValueError("inconsistent pure CI source masses")
+    return all(row[k] == 0 for k in CORE)
+
+
 def _equilibrate(q, ol, zero, pressure, temp, kd, log, **identity):
     if not all(isfinite(x) and x >= 0 for x in q.values()):
         raise ValueError("invalid species inventory")
@@ -70,6 +88,32 @@ def _equilibrate(q, ol, zero, pressure, temp, kd, log, **identity):
     observed = fsum([q["Fe"], q["Ni"], 2 * q["Si"], -q["O"]])
     if abs(observed - ol) > 1e-12 * sum(_totals(q)[:4]):
         raise ArithmeticError("inconsistent inherited O_L")
+    # No input metal is a boundary condition. It needs no solubility test.
+    if identity.get("no_metal_input", False):
+        if not zero or any(q[k] for k in CORE) or not any(q[k] for k in MANTLE):
+            raise ValueError("invalid direct silicate transfer")
+        local = q.copy()
+        log.append(
+            {
+                **identity,
+                "phase": "silicate_only",
+                "P": pressure,
+                "T": temp,
+                "O_L": ol,
+                "conserved_zero": zero,
+                "observed_OL": observed,
+                "balance_rel": _balance(q, local),
+                "iw": None,
+                "lower_bound": None,
+                "Ni_error": None,
+                "Si_error": None,
+                "O_error": None,
+                "params": None,
+                "target_kd": None,
+                "result": None,
+            }
+        )
+        return local
     p = KD_Params(
         *_totals(q)[:3],
         ol,
@@ -119,7 +163,19 @@ def initialize_quickstart(metadata, endmembers):
     # zero proof exact: each contributing zone must have zero reducing budget.
     if (src.loc["O"] != 0).any() or (src.sum() <= 0).any():
         raise ValueError("expected Quickstart oxide and oxygen-free metal endmembers")
-    norm = src.div(src.sum(), axis=1).to_dict()
+    # M1.4.14 Quickstart profile, mol Mg per kg of whole body.
+    # Development validation only. Never apply beta to differentiated phases.
+    if not src.loc["MgO"].eq(1).all():
+        raise ValueError("expected Mg=1 endmembers")
+    beta = {
+        "EF": 6.500942586343786,
+        "EC": 5.081259000205719,
+        "OC": 5.900741613735609,
+        "CI": 3.9251182884180214,
+    }
+    norm = src.mul(pd.Series(beta), axis=1).to_dict()
+    molar_mass = MolarMassCalculator().molar_mass
+    ci_major = fsum(norm["CI"][k] * molar_mass(k) for k in SPECIES)
     rows = []
     for i, row in enumerate(data.to_dict("records")):
         weights = {z: row[z + "_ratio"] for z in ZONES}
@@ -132,6 +188,9 @@ def initialize_quickstart(metadata, endmembers):
         q = {k: fsum(weights[z] * norm[z][k] for z in ZONES) for k in SPECIES}
         zero = all(not weights[z] or not any(src.at[k, z] for k in CORE) for z in ZONES)
         ol = fsum((q["Fe"], q["Ni"], 2 * q["Si"]))
+        direct = coreless_initial({**row, **q})
+        if direct and not 0 < ci_major <= 1000:
+            raise ValueError("CI major mass exceeds whole-body budget")
         local = _equilibrate(
             q,
             ol,
@@ -141,6 +200,7 @@ def initialize_quickstart(metadata, endmembers):
             kd,
             log,
             stage="03",
+            no_metal_input=direct,
             sheet=None,
             row=i,
             target_id=row["i"],
@@ -181,6 +241,7 @@ def _sheet(initial, events, name, kd, log):
             kd,
             log,
             stage="06",
+            no_metal_input=all(right[k] == 0 for k in CORE),
             sheet=name,
             row=i,
             target_id=e.target_id,
@@ -219,6 +280,18 @@ def replay_impacts(initial, events):
         and all(0 < v < float("inf") for v in initial.m_e)
     ):
         raise ValueError("Invalid Quickstart 03 identities, masses or reducing budgets")
+    for row in initial.to_dict("records"):
+        if (
+            row["conserved_zero"]
+            and row["CI_ratio"] == 1
+            and not any(row[z] for z in ZONES[:-1])
+            and any(row[k] for k in CORE)
+        ):
+            raise ValueError("stale pure CI inventory: regenerate Quickstart 03")
+        if not any(row[k] for k in CORE) and not (
+            coreless_initial(row) and row["conserved_zero"]
+        ):
+            raise ValueError("unverified coreless seed")
     kd, log = KDCalculator(), []
     results = {
         key: _sheet(initial, group, key, kd, log) for key, group in events.items()

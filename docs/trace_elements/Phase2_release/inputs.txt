@@ -56,8 +56,8 @@ docs/trace_elements/M1.4_mass_budget/M1.4.14_elements.csv
 docs/trace_elements/M1.6_provenance/Dauphas2017_reference.csv
 docs/trace_elements/M1.7_coupling/M1.7.1_events.csv
 docs/trace_elements/M1.7_coupling/M1.7.1_main.csv
-docs/trace_elements/M1.7_coupling/M1.7.2_sources.csv
-docs/trace_elements/M1.7_coupling/M1.7.5_batches.csv
+docs/trace_elements/Quickstart_KE/sources.csv
+docs/trace_elements/Quickstart_KE/batches.csv
 docs/trace_elements/M1.7_coupling/M1.7.6_reverse.csv
 docs/trace_elements/M1.8_applicability/eligibility.csv
 docs/trace_elements/M1.9_validation/D17.csv
@@ -66,7 +66,7 @@ docs/trace_elements/Stage_A_V_Cr/A3_components.csv
 docs/trace_elements/Stage_A_V_Cr/manifest.csv
 docs/trace_elements/Stage_C_Mo_Ru/fixture.json
 docs/trace_elements/Stage_C_Ti_Hf_W/fixture.json
-docs/trace_elements/Stage_C_acceptance/replay.csv
+docs/trace_elements/Quickstart_KE/replay.csv
 examples/quickstart/Tables/03_embryo_bulk_composition.csv
 examples/quickstart/Tables/05_impact_events.xlsx
 examples/quickstart/Tables/06_differentiation.xlsx

@@ -31,8 +31,22 @@ def test_planets(goal, n, b, k):
     ref = pd.read_csv(
         DOC / f"Stage_A_Mo_Ru/{goal}_sources.csv", float_precision="round_trip"
     ).set_index("origin")
-    ni = pd.read_csv(DOC / "Stage_B_Ni_Co/batches.csv")
-    ni = ni[(ni.goal == goal) & (ni.element == "Ni")].set_index("join_index")
+    ni = (
+        pd.read_csv(DOC / "Quickstart_KE/batches.csv")
+        .query("goal==@goal")
+        .set_index("main_event")
+    )
+    masses = (
+        pd.read_csv(DOC / "Quickstart_KE/sources.csv", float_precision="round_trip")
+        .query("goal==@goal")
+        .set_index("origin")
+        .mass_Mearth
+    )
+    for name in ("Mo", "Ru"):
+        ref[name + "_mol"] *= masses / ref.mass_Mearth
+        ref[name + "_bulk_share"] = ref[name + "_mol"] / ref[name + "_mol"].sum()
+    ref.mass_Mearth = masses
+    ref.mass_kg = masses * 5.9722e24
     for el in ("Mo", "Ru"):
         assert events[el + "_source_rel"].max() < 1e-10
         data = rows[rows.element == el]

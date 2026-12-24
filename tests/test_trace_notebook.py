@@ -77,13 +77,18 @@ def test_no_cross_experiment_aggregation():
         metrics(a.assign(experiment_id=" "))
 
 
-def test_silicate_only_uses_reserved_oxygen_and_preserves_bypass():
+def test_silicate_only_uses_reserved_oxygen_and_preserves_bypass(coreless_events):
     h, sources, stages = trace_nico(ROOT, development=True, stop=142)
     single = h.phase.eq("silicate_only")
-    assert h.loc[single, "key"].tolist() == ["line-5267"]
+    assert set(h.loc[single, "key"]) == coreless_events[4189]
+    assert h.no_metal_input.equals(single)
+    seed = h[single & h.kind.eq("initial")]
+    assert seed.CMF.eq(0).all()
+    assert seed[["Ni_core_mol", "Co_core_mol"]].eq(0).all().all()
+    assert h.loc[h.key.eq("line-5641"), "CMF"].item() > 0
     assert not h.oxygen_floor.any() and not h.oxygen_floor_history.any()
     assert h.loc[single, ["oxygen_kd_direct", "logKD"]].isna().all().all()
-    event = h.loc[single].iloc[0]
+    event = h.loc[h.key.eq("line-5267")].iloc[0]
     assert event.local_Fe == event.local_Ni == event.local_Si == event.local_O == 0
     assert event.Co_pressure_ok and event.Ni_pressure_ok
     for el in ("Ni", "Co"):
@@ -95,14 +100,15 @@ def test_silicate_only_uses_reserved_oxygen_and_preserves_bypass():
         )
     parent = h.loc[h.key.eq("init-6654")].iloc[0]
     assert event.net_O_mol == pytest.approx(event.u * parent.Co_core_mol, rel=1e-12)
-    assert event.O_before - event.O_after == pytest.approx(event.net_O_mol, rel=1e-10)
+    assert event.net_O_mol == 0
+    assert event.O_before == pytest.approx(event.O_after, rel=1e-12)
     ancestry = {}
     for row in h.itertuples():
         ancestry[row.key] = row.phase == "silicate_only" or any(
             ancestry[k] for k in row.parents
         )
         assert row.silicate_only_history == ancestry[row.key]
-    assert h.silicate_only_history.sum() == 62
+    assert h.silicate_only_history.sum() == 81
     assert h.silicate_only_history.iloc[-1]
     for frame in (sources, stages):
         assert not frame.oxygen_floor_history.any()

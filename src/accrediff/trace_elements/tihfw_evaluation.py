@@ -68,7 +68,7 @@ def required_w(hf_ppm, reference_ratio, bulk_w_ppm, cmf):
 
 
 def _inventory(root, end, src):
-    raw = verified_table(root, "M1.7_coupling/M1.7.2_sources.csv")
+    raw = verified_table(root, "Quickstart_KE/sources.csv")
     expected = raw[raw.goal == end.goal].copy()
     expected["mass_kg"] = expected.mass_Mearth * M_EARTH_KG
     data = verified_table(root, "M1.4_mass_budget/M1.4.14_elements.csv")

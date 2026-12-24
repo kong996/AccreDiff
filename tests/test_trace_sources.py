@@ -64,6 +64,7 @@ def test_history(goal, n, b, inventory_reference):
             expected = pilot[pilot.element == el].set_index("zone")
             _, leaves = inventory_reference(goal, el)
             by_zone = leaves.groupby("zone")[["bulk", "mantle", "share"]].sum()
+            expected["bulk_share"] = by_zone.bulk / by_zone.bulk.sum()
             expected["retention"] = by_zone.mantle / by_zone.bulk
             expected["mantle_share"] = by_zone.share
             actual = metrics(src, ["zone"]).set_index("zone")
@@ -71,6 +72,12 @@ def test_history(goal, n, b, inventory_reference):
                 assert (actual[k] - expected[k]).abs().max() < 1e-10
     ni = rows[rows.element == "Ni"]
     snap, leaves = inventory_reference(goal, "Ni")
+    # Check every origin against the independent g/kg supply before aggregation.
+    supply = leaves.set_index("origin", verify_integrity=True).bulk.sort_index()
+    final = ni[ni.snapshot == "end"].set_index("origin", verify_integrity=True)
+    delivered = final.bulk_mol.sort_index() * NI / M_EARTH_KG
+    assert delivered.index.equals(supply.index)
+    assert ((delivered / supply - 1).abs() < 1e-12).all()
     for r in snap[snap.goal == goal].itertuples():
         part = ni[ni.snapshot == r.snapshot]
         assert abs(part.observation_Myr.iloc[0] - r.time_Myr) < 1e-10
@@ -85,7 +92,7 @@ def test_history(goal, n, b, inventory_reference):
                 )
                 < 1e-10
             )
-    batch = read("M1.7.5_batches.csv")
+    batch = pd.read_csv(DOC / "Quickstart_KE/batches.csv", float_precision="round_trip")
     actual = ni[ni.snapshot == "end"].groupby("join_index").mantle_share.sum()
     intervals = batch[batch.goal == goal].set_index("main_event")
     expected = leaves.groupby("join_index").share.sum()
@@ -112,6 +119,9 @@ def test_history(goal, n, b, inventory_reference):
             weights = (
                 intervals.x_post.clip(lo, hi) - intervals.x_pre.clip(lo, hi)
             ) / intervals.mass_share
+        expected.at[(scheme, group), "mass_share"] = (
+            intervals.mass_share * weights
+        ).sum()
         expected.at[(scheme, group), "final_mantle_Ni_share"] = (
             leaves.groupby("join_index").share.sum() * weights
         ).sum()
@@ -121,7 +131,7 @@ def test_history(goal, n, b, inventory_reference):
 
 
 def test_mixed_origin():
-    s = read("M1.7.2_sources.csv")
+    s = pd.read_csv(DOC / "Quickstart_KE/sources.csv", float_precision="round_trip")
     s = s[s.goal == 4189].copy()
     parts = s[s.origin.isin([4995, 2868])].copy()
     s.loc[parts.index, "mass_Mearth"] -= 0.0002

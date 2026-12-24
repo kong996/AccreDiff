@@ -1,6 +1,8 @@
 # Trace Element Extension 科学复核与测试交接
 
-**当前结论**　分支 `feature/trace-elements`，测试基线标签 `v1.2.0-dev.1`，Python 版本 `1.2.0.dev1`。Phase 1 和 Phase 2 的开发验收已通过。Phase 3 科学运行资格尚未通过。可对照算法和检查库存，暂不能将模型输出用作正式行星预测、拟合排名或参数反演。没有发布 v1.2.0。
+**当前 Quickstart 开发验证**　develop 工作区在 v1.2.0-dev.2 后采用[无核 CI 方案 B](strict_equilibrium.md)。03 保留 271 个纯 CI 无核初始体，06 有 13 次无金属输入直接混幔。08 九元素三条谱系含 14 个无核初始体和 13 次混幔。08 默认采用 [Dauphas (2017)](https://doi.org/10.1038/nature20830) 的晚期增生假设。开发验证将其推广至三颗天体，按主链最终质量的最后 `f_lv=0.005` 计算 Ru 留幔量，跨界批次按质量切分。此前送达的 Ru 计入核，支系并入前仅记录总量，未分相量单列，不使用 RuO 预算。调节窗口不移动阶段 III 的 99.5% 分界。指定 `ru_model="Laurenz"` 可独立复算无硫分配及 RuO 预算。实验域外、Ti/Hf 完全亲石近似及 Mo 活度问题仍限制科学解释。重建顺序与运行入口见 [Quickstart](../../examples/quickstart/README.md)。
+
+**历史开发基线**　分支 `feature/trace-elements`，测试基线标签 `v1.2.0-dev.1`，Python 版本 `1.2.0.dev1`。Phase 1 和 Phase 2 的开发验收已通过。Phase 3 科学运行资格尚未通过。可对照算法和检查库存，暂不能将模型输出用作正式行星预测、拟合排名或参数反演。没有发布 v1.2.0。
 
 **复现范围**　新检出版本运行 `python -m pytest tests`。历史记录中的 355 项包含本机 `kong_2027_backup/` 下的额外测试。该目录已移出版本管理，旧记录所列备份测试仅适用于保有本地副本的环境。
 
@@ -16,7 +18,7 @@
 
 ## 当前默认求解器
 
-[严格求解及回归](strict_equilibrium.md)另行记录方案 C、还原余量守恒、获批单相分支及返算判据。03、06、08 已共用修复后的默认求解器，08 保存的输出仍为旧版。Phase 3 科学资格仍待审核。
+[严格求解及回归](strict_equilibrium.md)另行记录方案 C、还原余量守恒、获批单相分支及返算判据。03、06、08 已共用修复后的默认求解器，[KE 精度更新](Quickstart_KE/README.md)已重跑 03–08，03、06、08 已按 M1.4.14 Quickstart β 统一初始库存，仅用于开发验证。Phase 3 科学资格仍待审核。
 
 以下复核记录反映修复前的 e14fbdb，旧代码及表格见本地标签 pre-equilibrium-fix-e14fbdb。
 

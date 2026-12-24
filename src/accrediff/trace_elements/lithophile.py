@@ -68,7 +68,7 @@ def inputs(root, goal):
         float_precision="round_trip",
     )
     leaves = pd.read_csv(
-        doc / "M1.7_coupling/M1.7.2_sources.csv", float_precision="round_trip"
+        doc / "Quickstart_KE/sources.csv", float_precision="round_trip"
     )
     leaves = leaves.loc[leaves.goal == goal].reset_index(drop=True)
     data = pd.read_csv(
@@ -80,7 +80,7 @@ def inputs(root, goal):
             leaves.mass_Mearth * M_EARTH_KG * leaves.zone.map(table[el]) / Elements[el]
         )
         positive(*leaves[el])
-    batches = pd.read_csv(doc / "M1.7_coupling/M1.7.5_batches.csv")
+    batches = pd.read_csv(doc / "Quickstart_KE/batches.csv")
     batches = batches[batches.goal == goal].set_index("main_event")
     lgi = (
         pd.read_csv(doc / "M1.7_coupling/M1.7.6_reverse.csv")
@@ -235,11 +235,12 @@ def _metrics(leaves, batches, lgi, idx, mantle, reference, e):
     }
 
 
-def replay_tihfw(root, goal=4189, *, development=False):
-    return _replay(root, goal, development=development)
+def replay_tihfw(root, goal=4189, *, development=False, extend_low=False):
+    """Optionally use the extended Co history for scaled Ti/Hf sensitivity."""
+    return _replay(root, goal, development=development, extend_low=extend_low)
 
 
-def _replay(root, goal, *, development, collector=None):
+def _replay(root, goal, *, development, collector=None, extend_low=False):
     if development is not True:
         raise PermissionError("development stress tests only")
     _, native = replay(
@@ -248,6 +249,7 @@ def _replay(root, goal, *, development, collector=None):
         development=True,
         include_local=True,
         versioned=collector is not None,
+        extend_low=extend_low,
     )
     lab, leaves, batches, lgi = inputs(root, goal)
     rows = native.to_dict("records")
@@ -303,6 +305,8 @@ def _replay(root, goal, *, development, collector=None):
 
     fixed, diag = walk(False)
     coupled = native.Co_p.notna().all()
+    if extend_low is True and not coupled:
+        raise ValueError("scaled Ti/Hf sensitivity requires complete Co history")
     if coupled:
         dynamic, diag = walk(True)
     reports = []

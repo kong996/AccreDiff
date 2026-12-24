@@ -106,12 +106,20 @@ def domain(element, p):
     return 0 <= p <= {"Ni": 4, "Co": 3.5}[element] or 5 <= p <= 100
 
 
-def co_split(q, p, t, fe, feo, *, development=False, coefficients=None):
+def pressure_allowed(element, p, extend_low):
+    return domain(element, p) or (
+        extend_low is True and element == "Co" and 3.5 < p < 5
+    )
+
+
+def co_split(
+    q, p, t, fe, feo, *, development=False, coefficients=None, extend_low=False
+):
     """Fischer 2017 M01/M02 v1.0.0, binary Fe exchange in a two-phase pool."""
     if development is not True:
         raise PermissionError("Co model not approved")
     positive(q, p, t, fe, feo)
-    if not domain("Co", p):
+    if not pressure_allowed("Co", p, extend_low):
         raise ValueError("Co pressure")
     if not t or not fe or not feo:
         raise ValueError("undefined Fe exchange")
@@ -198,6 +206,7 @@ def evolve(
     v=1.0,
     phase="both",
     co_coefficients=None,
+    extend_low=False,
     development=False,
 ):
     """Return immutable state and diagnostics. Ni remains a native replay on domain gaps."""
@@ -250,7 +259,7 @@ def evolve(
         if not q:
             result = locked
         else:
-            if phase == "both" and not domain(el, p):
+            if phase == "both" and not pressure_allowed(el, p, extend_low):
                 block(el, "pressure")
                 if el == "Co":
                     return None
@@ -286,13 +295,14 @@ def evolve(
                         local["FeO"],
                         development=development,
                         coefficients=co_coefficients,
+                        extend_low=extend_low,
                     )
                 except (ValueError, ArithmeticError) as exc:
                     block(el, str(exc))
                     return None
                 info.update(
                     logKD=L,
-                    branch="M01" if p <= 3.5 else "M02",
+                    branch="M01" if p < 5 else "M02",
                     net_O_mol=part.mantle - bound,
                 )
             check(q, part.total)

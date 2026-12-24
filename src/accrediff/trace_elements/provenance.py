@@ -213,6 +213,8 @@ def metrics(frame, by=(), *, expected=None):
     keys.extend(
         k
         for k in (
+            "ru_model",
+            "f_lv",
             "model",
             "model_version",
             "run",

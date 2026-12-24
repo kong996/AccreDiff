@@ -25,7 +25,7 @@ from .core import check, positive
 from .evaluation import Eligibility, compare, references, structural
 from .release_checks import benchmarks, parameters, require, rows
 
-PIN = "de399b44039f96afdcf1638cb20315e4b20bec87803f49236f146db514271bd7"
+PIN = "41a22c33ea86df31254d8894609d06ff14e4b38c2978bbcbb414b3796d43d13b"
 BATCHES = {
     "Ni_Co": (evaluate_nico, ("residuals", "scores", "cmf", "audit")),
     "Mo_Ru": (evaluate_moru, ("bulk", "silicate", "coverage", "supply")),
@@ -210,7 +210,7 @@ def main(argv=None):
                             development=args.development,
                             ru_mode=args.ru_mode,
                         )
-                    manifest = rows(docs / "Stage_C_acceptance/replay.csv")
+                    manifest = rows(docs / "Quickstart_KE/replay.csv")
                     for row in manifest:
                         path = args.output / row["batch"] / row["file"]
                         require(

@@ -159,25 +159,25 @@ def test_archive():
 
 @pytest.mark.parametrize(
     "goal,size,valid,below,gap",
-    [(4189, 285, 68, 123, 0), (2768, 193, 47, 70, 15), (4755, 53, 15, 19, 5)],
+    [(4189, 285, 77, 123, 0), (2768, 193, 58, 70, 15), (4755, 53, 17, 19, 5)],
 )
-def test_history(goal, size, valid, below, gap):
+def test_history(goal, size, valid, below, gap, coreless_events):
     h, l = replay_vcr(ROOT, goal, development=True)
     assert len(h) == size and h.status.eq("development_only").sum() == valid
     assert h.iloc[-1].status == "blocked"
     single = h.phase.eq("silicate_only")
+    assert set(h.loc[single, "key"]) == coreless_events[goal]
+    ok = h.status.eq("development_only")
+    assert h.local_phase_status.eq("no_two_phase").equals(single & ~ok)
+    assert h.local_phase_status.eq("silicate_only").equals(single & ok)
+    assert (single & ok).sum() == {4189: 6, 2768: 9, 4755: 2}[goal]
     assert (
-        set(h.loc[single, "key"])
-        == {
-            4189: {"line-5267"},
-            2768: {"line-5551", "line-5770", "line-5780"},
-            4755: {"line-5277", "line-5529"},
-        }[goal]
+        h.loc[single & ok, ["base_V_p", "base_Cr_p", "S3_V_p", "S3_Cr_p"]]
+        .eq(0)
+        .all()
+        .all()
     )
-    assert h.local_phase_status.eq("no_two_phase").equals(single)
-    affected = single | h.inherited_no_two_phase
-    assert affected.sum() == {4189: 62, 2768: 24, 4755: 13}[goal]
-    assert h.loc[affected, "status"].eq("blocked").all()
+    assert h.loc[h.inherited_no_two_phase, "status"].eq("blocked").all()
     assert h.loc[single, "X_FeO"].gt(0).all()
     missing = [
         "IW_X_native",
@@ -188,9 +188,7 @@ def test_history(goal, size, valid, below, gap):
         "Cr_logDX_dilute",
     ]
     assert h.loc[single, missing].isna().all().all()
-    ref = pd.read_csv(
-        DOC / "M1.7_coupling/M1.7.2_initial.csv", float_precision="round_trip"
-    )
+    ref = pd.read_csv(DOC / "Quickstart_KE/initial.csv", float_precision="round_trip")
     ref = ref[ref.carrier.isin(l.carrier_at_cut)]
     expected = pd.read_csv(DOC / "M1.8_applicability/pressure.csv")
     for k in ["V", "Cr"]:
@@ -223,8 +221,8 @@ def test_history(goal, size, valid, below, gap):
         main = h[(h.target == goal) & (h.kind != "initial")].iloc[0]
         assert (
             main.key == "line-5267"
-            and main.inherited
-            and "init-6654" in main.first_cause
+            and not main.inherited
+            and main.status == "development_only"
         )
         assert h.query("key=='init-4722'").iloc[0].V_branch == "below"
 

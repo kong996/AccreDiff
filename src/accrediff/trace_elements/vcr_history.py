@@ -9,16 +9,18 @@ import pandas as pd
 
 from ..chemistry import KDCalculator
 from ..constant import M_EARTH_KG, Elements
-from .core import check, positive
+from .core import Pair, check, positive, pressure_allowed
 from .lithophile import _metrics, physical_base
 from .quickstart import CORE, MANTLE, replay
 from .vanadium_chromium import (
     VALENCE,
     Local,
     base_log_kd,
+    calculation_branch,
     interaction,
     log_d,
     merge,
+    merge_silicate,
     pressure,
     solve,
 )
@@ -33,7 +35,7 @@ class Node:
     causes: tuple
 
 
-def audit(row, calc):
+def audit(row, calc, *, extend_low=False):
     """Inspect a local native composition even when a parent phase is unavailable."""
     m = fsum(row["local_" + k] for k in CORE)
     s = fsum(row["local_" + k] for k in MANTLE) + row["local_Al2O3"]
@@ -61,7 +63,11 @@ def audit(row, calc):
             "v",
         )
     }
-    info.update(phase=phase, X_FeO=row["local_FeO"] / s)
+    info.update(
+        no_metal_input=row.get("no_metal_input", False),
+        phase=phase,
+        X_FeO=row["local_FeO"] / s,
+    )
     if phase == "silicate_only":
         # A pressure bin remains meaningful without a metal phase. Metal
         # mole fractions, the IW proxy and exchange diagnostics do not.
@@ -81,12 +87,12 @@ def audit(row, calc):
         X_Fe=local.fe / m,
     )
     for k, n in VALENCE.items():
-        branch = pressure(k, p)
+        branch = calculation_branch(k, p, extend_low)
         info[k + "_branch"] = branch
         info[k + "_effective_n"] = n
         if branch not in ("M01", "M02"):
             continue
-        base = base_log_kd(k, p, t)
+        base = base_log_kd(k, p, t, extend_low=extend_low)
         diff = abs(base - log10(calc.get_KD(k, p, t)))
         if diff > 1e-10:
             raise ValueError("KDCalculator drift")
@@ -112,8 +118,18 @@ def reserved(bulk):
     return fsum(bulk[k] * n / 2 for k, n in VALENCE.items())
 
 
-def advance(row, calc, parents, initial):
-    info, native = audit(row, calc)
+def advance(row, calc, parents, initial, *, extend_low=False):
+    info, native = audit(row, calc, extend_low=extend_low)
+    if extend_low is True:
+        info["Co_extrapolated"] = row["Co_extrapolated"]
+        for k in VALENCE:
+            support = pressure(k, row["P_GPa"])
+            info[k + "_pressure_bin"] = support
+            info[k + "_extrapolated"] = (
+                native is not None
+                and support in ("below", "gap")
+                and info[k + "_branch"] == "M01"
+            )
     u, v = row["u"], row["v"]
     if parents:
         a, b = parents
@@ -129,13 +145,22 @@ def advance(row, calc, parents, initial):
     causes = list(dict.fromkeys(c for parent in parents for c in parent.causes))
     info["inherited"] = bool(causes)
     info["inherited_no_two_phase"] = any(c.endswith(":no_two_phase") for c in causes)
-    if native is None:
+    # replay() verifies the phase certificate in core.evolve. An incomplete
+    # ancestry retains its original diagnostic chain, including pressure bins.
+    # A complete silicate-only pool never requests a V or Cr exchange law.
+    if native is None and causes:
         causes.append(row["key"] + ":no_two_phase")
     info["joint_domain"] = "unverified"
     for k in VALENCE:
-        if info[k + "_branch"] not in ("M01", "M02"):
+        if (native is not None or info["inherited"]) and info[k + "_branch"] not in (
+            "M01",
+            "M02",
+        ):
             causes.append(f"{row['key']}:{k}:{info[k + '_branch']}")
-    if not pd.notna(row["Co_p"]):
+    if not pd.notna(row["Co_p"]) or (
+        not row.get("no_metal_input", False)
+        and not pressure_allowed("Co", row["P_GPa"], extend_low)
+    ):
         causes.append(row["key"] + ":Co_unavailable")
     info["local_status"] = (
         "outside"
@@ -144,29 +169,66 @@ def advance(row, calc, parents, initial):
     )
     # Keep pressure coverage distinct from phase availability.
     info["local_phase_status"] = "no_two_phase" if native is None else "two_phase"
+    if (
+        native is None
+        and not causes
+        and any(
+            set(parent.paths) != {"base", "S3"}
+            or any(set(parts) != set(VALENCE) for parts, _ in parent.paths.values())
+            for parent in parents
+        )
+    ):
+        causes.append(row["key"] + ":missing_parent_inventory")
     if causes:
         info.update(status="blocked", first_cause=causes[0], cause_count=len(causes))
         return Node(bulk, (), lith, {}, tuple(causes)), info
     # For eligible subtrees use the Stage A3 common-scale mapping. Include
     # previously split Co and the explicit Ti/Hf D=0 diagnostic in the totals.
-    major, (m, s) = physical_base(
-        dict(row, native_ratio=native.metal / native.silicate),
-        tuple(parent.major for parent in parents),
-    )
-    scale = (m - row["Co_Q"] * row["Co_p"]) / native.metal
-    local = Local(
-        native.p,
-        native.t,
-        m,
-        s + q_lith,
-        native.fe * scale,
-        native.feo * scale,
-        native.oxygen * scale,
-        native.silicon * scale,
-    )
+    if native is None:
+        major, _ = physical_base(row, tuple(parent.major for parent in parents))
+        info["local_phase_status"] = "silicate_only"
+        if row["Co_p"] != 0:
+            raise ValueError("inconsistent single-phase cobalt transfer")
+    else:
+        major, (m, s) = physical_base(
+            dict(row, native_ratio=native.metal / native.silicate),
+            tuple(parent.major for parent in parents),
+        )
+        scale = (m - row["Co_Q"] * row["Co_p"]) / native.metal
+        local = Local(
+            native.p,
+            native.t,
+            m,
+            s + q_lith,
+            native.fe * scale,
+            native.feo * scale,
+            native.oxygen * scale,
+            native.silicon * scale,
+        )
     paths = {}
     for label in ("base", "S3"):
-        if parents:
+        if native is None:
+            eq = None
+            if parents:
+                (left, o1), (right, o2) = a.paths[label], b.paths[label]
+                for parent, parts, oxygen in ((a, left, o1), (b, right, o2)):
+                    for k in VALENCE:
+                        check(parent.bulk[k], parts[k].total)
+                    check(reserved({k: parts[k].core for k in VALENCE}), oxygen)
+                phases, free, net = merge_silicate(
+                    left,
+                    right,
+                    phase=row["phase"],
+                    u=u,
+                    v=v,
+                    free_o=o1 + o2,
+                    development=True,
+                )
+            else:
+                # The initial ledger reserves the fully oxidized amount.
+                phases = {k: Pair(0, bulk[k]) for k in VALENCE}
+                net, free = reserved(bulk), 0.0
+        elif parents:
             (left, o1), (right, o2) = a.paths[label], b.paths[label]
             phases, free, eq = merge(
                 local,
@@ -177,10 +239,17 @@ def advance(row, calc, parents, initial):
                 free_o=o1 + o2,
                 development=True,
                 corrected=label == "S3",
+                extend_low=extend_low,
             )
             net = o1 + o2 - free
         else:
-            eq = solve(local, bulk, development=True, corrected=label == "S3")
+            eq = solve(
+                local,
+                bulk,
+                development=True,
+                corrected=label == "S3",
+                extend_low=extend_low,
+            )
             phases = eq.phases
             net = reserved({k: phases[k].mantle for k in VALENCE})
             free = reserved({k: phases[k].core for k in VALENCE})
@@ -192,19 +261,27 @@ def advance(row, calc, parents, initial):
             raise ValueError("V/Cr phase capacity")
         paths[label] = (phases, free)
         info[label + "_net_O_mol"] = net
-        info[label + "_IW_X"] = eq.iw_x
-        info[label + "_residual_dex"] = eq.residual_dex
-        info[label + "_residual_fraction"] = eq.residual_fraction
+        info[label + "_IW_X"] = eq.iw_x if eq is not None else None
+        info[label + "_residual_dex"] = eq.residual_dex if eq is not None else None
+        info[label + "_residual_fraction"] = (
+            eq.residual_fraction if eq is not None else None
+        )
         info[label + "_free_O_mol"] = free
-        info[label + "_evaluations"] = eq.evaluations
+        info[label + "_evaluations"] = eq.evaluations if eq is not None else 0
         for k, pair in phases.items():
             check(bulk[k], pair.total)
-            info[f"{label}_{k}_p"] = eq.phases[k].core / eq.phases[k].total
-            info[f"{label}_{k}_sil_fraction"] = eq.phases[k].mantle / eq.phases[k].total
-            info[f"{label}_{k}_balance_rel"] = abs(pair.total - bulk[k]) / bulk[k]
+            info[f"{label}_{k}_p"] = (
+                eq.phases[k].core / eq.phases[k].total if eq is not None else 0
+            )
+            info[f"{label}_{k}_sil_fraction"] = (
+                eq.phases[k].mantle / eq.phases[k].total if eq is not None else 1
+            )
+            info[f"{label}_{k}_balance_rel"] = (
+                abs(pair.total - bulk[k]) / bulk[k] if bulk[k] else 0.0
+            )
             info[f"{label}_{k}_core_mol"] = pair.core
             info[f"{label}_{k}_mantle_mol"] = pair.mantle
-            info[f"{label}_{k}_logKD"] = eq.log_kd[k]
+            info[f"{label}_{k}_logKD"] = eq.log_kd[k] if eq is not None else None
     info.update(status="development_only", cause_count=0)
     return Node(bulk, major, lith, paths, ()), info
 
@@ -212,7 +289,7 @@ def advance(row, calc, parents, initial):
 def _paired_sources(rows, leaves, doc, goal):
     """Compare phase results only within subtrees with a complete local history."""
     sources = leaves.reset_index(drop=True)
-    batches = pd.read_csv(doc / "M1.7_coupling/M1.7.5_batches.csv")
+    batches = pd.read_csv(doc / "Quickstart_KE/batches.csv")
     batches = batches[batches.goal == goal].set_index("main_event")
     lgi = (
         pd.read_csv(doc / "M1.7_coupling/M1.7.6_reverse.csv")
@@ -288,10 +365,12 @@ def _paired_sources(rows, leaves, doc, goal):
         active[i] = state
 
 
-def replay_vcr(root, goal=4189, *, development=False):
+def replay_vcr(root, goal=4189, *, development=False, extend_low=False):
     if development is not True:
         raise PermissionError("unapproved V/Cr models")
-    _, history = replay(root, goal, development=True, include_local=True)
+    _, history = replay(
+        root, goal, development=True, include_local=True, extend_low=extend_low
+    )
     doc = Path(root) / "docs/trace_elements"
     compositions = pd.read_csv(
         doc / "M1.4_mass_budget/M1.4.14_elements.csv", float_precision="round_trip"
@@ -300,7 +379,7 @@ def replay_vcr(root, goal=4189, *, development=False):
         "zone", verify_integrity=True
     )
     leaves = pd.read_csv(
-        doc / "M1.7_coupling/M1.7.2_sources.csv", float_precision="round_trip"
+        doc / "Quickstart_KE/sources.csv", float_precision="round_trip"
     )
     leaves = leaves.loc[leaves.goal == goal].copy()
     for k in (*VALENCE, "Ti", "Hf"):
@@ -320,7 +399,9 @@ def replay_vcr(root, goal=4189, *, development=False):
         parents = (
             () if r["kind"] == "initial" else (active.pop(i), active.pop(r["impactor"]))
         )
-        node, info = advance(r, calc, parents, None if parents else groups.pop(i))
+        node, info = advance(
+            r, calc, parents, None if parents else groups.pop(i), extend_low=extend_low
+        )
         active[i] = node
         rows.append(info)
     if groups or set(active) != {goal}:

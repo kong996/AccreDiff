@@ -52,7 +52,9 @@ def test_scopes(goal, n):
         rtol=0,
         equal_nan=True,
     )
-    ppm = {4189: 1666.820744178923, 2768: np.nan, 4755: 465.45932515321806}[goal]
+    # Independent 06 reconstruction from mol NiO/kg and the major-phase CMF.
+    # 2768 remains blocked by the pressure screen.
+    ppm = {4189: 1657.6411646456781, 2768: np.nan, 4755: 515.9488106026877}[goal]
     expected = np.log10(ppm / old.set_index("set_id").reference_ppm)
     current = evaluate_nico(ROOT, goal, development=True)[0]
     for table in (current, d):
@@ -69,14 +71,20 @@ def test_scopes(goal, n):
         supply.groupby(["element", "grouping"]).bulk_share.sum(), 1, atol=1e-12, rtol=0
     )
     for el in module.TRIO:
-        batch = "Ni_Co" if el == "Ni" else "Mo_Ru"
+        inputs = (
+            pd.read_csv(DOC / "Quickstart_KE/sources.csv", float_precision="round_trip")
+            .query("goal==@goal")
+            .copy()
+        )
+        abundances = (
+            pd.read_csv(DOC / "M1.4_mass_budget/M1.4.14_elements.csv")
+            .query("profile=='quickstart'")
+            .set_index("zone")
+        )
+        amount = inputs.mass_Mearth * inputs.zone.map(abundances[el])
+        inputs["bulk_share"] = amount / amount.sum()
         for kind, index in [("zone", "zone"), ("batch", "join_index")]:
-            tab = pd.read_csv(
-                DOC
-                / ("Stage_B_" + batch)
-                / ("zones.csv" if kind == "zone" else "batches.csv")
-            )
-            expected = tab[(tab.goal == goal) & (tab.element == el)].set_index(index)
+            expected = inputs.groupby(index)[["bulk_share"]].sum()
             actual = supply[
                 (supply.element == el) & (supply.grouping == kind)
             ].set_index(index)
@@ -88,8 +96,8 @@ def test_scopes(goal, n):
             )
     if goal == 4189:
         for el, x, earth, mars in [
-            ("Mo", 1.4133753622559273, 1.87, 1.6),
-            ("Ru", 1.0538963739341696, 1.31, 1.3),
+            ("Mo", 1.41337540901574, 1.87, 1.6),
+            ("Ru", 1.0538964064484377, 1.31, 1.3),
         ]:
             row = bulk[bulk.element == el].set_index("planet")
             for planet, ref in [("Earth", earth), ("Mars", mars)]:

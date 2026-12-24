@@ -1,9 +1,10 @@
 # AccreDiff
 
 [Quickstart 03 and 06](examples/quickstart/README.md) use the updated
-ForwardKDOSolver by default. The local tag pre-equilibrium-fix-e14fbdb
-preserves the previous solver and reference tables. Saved notebook outputs
-predate this change.
+ForwardKDOSolver for pools with metal. The development Quickstart retains
+strictly pure, metal-free CI seeds as coreless bodies. Impactors without
+a core mix directly into the mantle. Rebuild 03 before 06 and 08. The local tag pre-equilibrium-fix-e14fbdb
+preserves the previous solver and reference tables. The [KE precision update](examples/quickstart/README.md) refreshes 03–08 after v1.2.0-dev.2.
 
 **Trace element test baseline `v1.2.0-dev.1`** · Python version `1.2.0.dev1` · [Current scope, independent review and test handoff](docs/trace_elements/README.md) · [Stable baseline and validation](docs/integration.md)
 

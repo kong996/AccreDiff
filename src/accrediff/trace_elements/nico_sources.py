@@ -13,7 +13,7 @@ from .provenance import metrics, propagate, versions
 from .quickstart import _calculator, endmembers, replay
 
 
-def _experiment(root, goal, recipe, coefficients):
+def _experiment(root, goal, recipe, coefficients, *, extend_low=False):
     """Bind snapshots to the effective coefficients and the input file contents."""
     calc, _ = _calculator(coefficients)
     defaults = KDCalculator()
@@ -29,6 +29,10 @@ def _experiment(root, goal, recipe, coefficients):
             allow_nan=False,
         ).encode()
     )
+    # Separate the policy even on trees that never visit the pressure gap.
+    if extend_low:
+        version += "+Co-M01-3.5-to-5-GPa"
+        digest.update(b"Co-M01:3.5<P<5:GPa")
     tables = Path(root) / "examples/quickstart/Tables"
     docs = Path(root) / "docs/trace_elements"
     for path in (
@@ -38,7 +42,7 @@ def _experiment(root, goal, recipe, coefficients):
         tables / "06_differentiation.xlsx",
         docs / "M1.4_mass_budget/M1.4.14_budget.csv",
         docs / "M1.4_mass_budget/M1.4.14_elements.csv",
-        docs / "M1.7_coupling/M1.7.2_sources.csv",
+        docs / "Quickstart_KE/sources.csv",
         docs / "M1.7_coupling/M1.7.1_events.csv",
         docs / "M1.7_coupling/M1.7.1_main.csv",
     ):
@@ -107,22 +111,37 @@ def stages(end, lgi):
 
 
 def trace_nico(
-    root, goal=4189, *, development=False, sources=None, coefficients=None, stop=None
+    root,
+    goal=4189,
+    *,
+    development=False,
+    sources=None,
+    coefficients=None,
+    stop=None,
+    extend_low=False,
 ):
-    """One chemistry run; return versioned events, joint source snapshots and stages."""
+    """Return versioned events, joint source snapshots and stages.
+
+    extend_low=True permits only the Co M01 development extrapolation
+    between 3.5 and 5 GPa. Ni retains its native pressure policy.
+    """
     if development is not True:
         raise PermissionError("development only")
+    if type(extend_low) is not bool:
+        raise TypeError("extend_low must be a bool")
     docs = Path(root) / "docs/trace_elements"
     folder = docs / "M1.7_coupling"
     custom = sources is not None
     if sources is None:
         sources = pd.read_csv(
-            folder / "M1.7.2_sources.csv", float_precision="round_trip"
+            docs / "Quickstart_KE/sources.csv", float_precision="round_trip"
         )
         sources = sources[sources.goal == goal]
     leaves = sources.reset_index(drop=True).copy()
     if custom:
-        base = pd.read_csv(folder / "M1.7.2_sources.csv", float_precision="round_trip")
+        base = pd.read_csv(
+            docs / "Quickstart_KE/sources.csv", float_precision="round_trip"
+        )
         base = base[base.goal == goal].set_index("origin")
         if set(base.index) != set(leaves.origin):
             raise ValueError("origin coverage")
@@ -161,13 +180,20 @@ def trace_nico(
         coefficients=coefficients,
         stop=stop,
         include_local=stop is not None,
+        extend_low=extend_low,
     )
-    meta = _experiment(root, goal, recipe, coefficients)
+    meta = _experiment(root, goal, recipe, coefficients, extend_low=extend_low)
+    if extend_low:
+        meta["extend_low"] = True
+        flags = history["Co_extrapolated"]
+        if flags.isna().any() or not pd.api.types.is_bool_dtype(flags):
+            raise ValueError("unknown Co extrapolation status")
     history = history.assign(**meta, approved=False)
     events = versions(history, goal, complete=final is not None)
     # Propagate the diagnostic along actual ancestry, not by chronological row.
     single = {}
     flagged = {}
+    extrapolated = {}
     for event in events.itertuples():
         single[event.key] = event.phase == "silicate_only" or any(
             single[k] for k in event.parents
@@ -175,6 +201,12 @@ def trace_nico(
         flagged[event.key] = event.oxygen_floor or any(
             flagged[k] for k in event.parents
         )
+        if extend_low:
+            extrapolated[event.key] = event.Co_extrapolated or any(
+                extrapolated[k] for k in event.parents
+            )
+    if extend_low:
+        events["Co_extrapolated_history"] = events.key.map(extrapolated)
     events["silicate_only_history"] = events.key.map(single)
     events["oxygen_floor_history"] = events.key.map(flagged)
     if final is None:
@@ -211,6 +243,8 @@ def trace_nico(
                 snapshot=label,
                 reason=str(tuple(x for x in r.blocked if x[0] == el)),
             )
+            if extend_low:
+                tags["Co_extrapolated_history"] = r.Co_extrapolated_history
             frame = subset.assign(
                 **tags,
                 state_key=key,

@@ -7,7 +7,7 @@ import pandas as pd
 
 from ..chemistry import KDCalculator, MolarMassCalculator
 from ..constant import M_EARTH_KG
-from ..strict_quickstart import _equilibrate
+from ..strict_quickstart import _equilibrate, coreless_initial
 from .core import CO, NI, Budget, O, check, domain, evolve, fractions, positive
 
 CORE = ("Fe", "Ni", "Si", "O")
@@ -53,7 +53,7 @@ def endmembers(tables, docs):
 
 
 def solve(a, b, u, v, p, t, global_k=None, *, kd=None):
-    """Native normalized amounts times Earth masses, as in 06."""
+    """Mix mol/kg of the whole body times mass in Earth units, as in 06."""
     q = {}
     locked = {}
     for k in MASS:
@@ -65,41 +65,89 @@ def solve(a, b, u, v, p, t, global_k=None, *, kd=None):
                 x * v + y,
                 x * (1 - v),
             )
+    # Only the incoming core can supply metal. Do not infer its absence
+    # from the reducing budget or a small participating fraction.
+    direct = not any(b[k] for k in CORE)
+    if direct and (not b["conserved_zero"] or b["O_L"] != 0):
+        raise ValueError("inconsistent coreless impactor")
     if kd is None:
         kd = KDCalculator()
     log = []
-    local = _equilibrate(q, b["O_L"] * b["m_e"] * u, b["conserved_zero"], p, t, kd, log)
-    if log[0]["phase"] == "silicate_only":
+    local = _equilibrate(
+        q,
+        b["O_L"] * b["m_e"] * u,
+        b["conserved_zero"],
+        p,
+        t,
+        kd,
+        log,
+        no_metal_input=direct,
+    )
+    if direct:
+        local["_no_metal_input"] = True
+    elif log[0]["phase"] == "silicate_only":
         local["_equilibrium"] = log[0]
     m = a["m_e"] + b["m_e"]
-    return dict(
-        {k: (locked[k] + local[k]) / m for k in MASS},
-        m_e=m,
-        O_L=(a["O_L"] * a["m_e"] + b["O_L"] * b["m_e"]) / m,
-        conserved_zero=a["conserved_zero"] and b["conserved_zero"],
-    ), local
+    return (
+        dict(
+            {k: (locked[k] + local[k]) / m for k in MASS},
+            m_e=m,
+            O_L=(a["O_L"] * a["m_e"] + b["O_L"] * b["m_e"]) / m,
+            conserved_zero=a["conserved_zero"] and b["conserved_zero"],
+        ),
+        local,
+    )
 
 
 def _step(key, bulk, local, budget, p, t, **options):
     positive(*(bulk[k] for k in MASS), bulk["m_e"])
     core = fsum(bulk[k] * MASS[k] for k in CORE)
     total = core + fsum(bulk[k] * MASS[k] for k in MANTLE)
+    # The source budget already includes beta. The 03/06 concentrations
+    # therefore require only the body mass, without a second normalization.
+    kg = bulk["m_e"] * M_EARTH_KG
+    check(budget.kg, kg)
+    check(budget.major, kg * (total / 1000))
+    check(budget.ni, kg * (bulk["Ni"] + bulk["NiO"]))
     ni = bulk["Ni"] * MASS["Ni"]
     other = (core - ni) / (total - ni - bulk["NiO"] * MASS["Ni"])
+    direct = local.get("_no_metal_input", False)
+    if direct:
+        if any(local[k] for k in CORE) or "_equilibrium" in local:
+            raise ValueError("inconsistent metal-free pool")
+        options["phase"] = "silicate"
     state, info = evolve(
         key, budget, local, p, t, core / total, other, development=True, **options
     )
+    # Initial local values are intensive. Impact pools already include m_e.
+    scale = M_EARTH_KG if options.get("parents") else kg
+    check(info["Ni_Q"], scale * (local["Ni"] + local["NiO"]))
+    check(state.ni.core, kg * bulk["Ni"])
+    check(state.ni.mantle, kg * bulk["NiO"])
+    if options.get("extend_low") is True:
+        info["Co_extrapolated"] = 3.5 < p < 5 and info.get("branch") == "M01"
     phase = local.get("_equilibrium", {}).get("phase", "two_phase")
     metal = fsum(local[k] for k in CORE)
     silicate = fsum(local[k] for k in MANTLE) + local["Al2O3"]
     x = local["FeO"] / silicate if silicate else 0.0
     den = 1.148 * x + 1.319 * x**2
+    if direct:
+        phase = "silicate_only"
+        info.update(
+            branch=(
+                "direct_mantle_mix" if options.get("parents") else "coreless_initial"
+            ),
+            logKD=None,
+        )
     info.update(
+        no_metal_input=direct,
         phase=phase,
         oxygen_floor=False,
-        oxygen_kd_direct=(local["Fe"] / metal) * (local["O"] / metal) / den
-        if metal and den
-        else None,
+        oxygen_kd_direct=(
+            (local["Fe"] / metal) * (local["O"] / metal) / den
+            if metal and den
+            else None
+        ),
         major_kg=budget.major,
         locked_kg=budget.locked,
         free_kg=budget.free,
@@ -114,10 +162,10 @@ def _step(key, bulk, local, budget, p, t, **options):
         local_Fe=local["Fe"],
         local_FeO=local["FeO"],
         Ni_map_delta=(
-            state.ni.core / state.ni.total - bulk["Ni"] / (bulk["Ni"] + bulk["NiO"])
-        )
-        if state.ni.total
-        else None,
+            (state.ni.core / state.ni.total - bulk["Ni"] / (bulk["Ni"] + bulk["NiO"]))
+            if state.ni.total
+            else None
+        ),
     )
     return state, info
 
@@ -150,6 +198,7 @@ def replay(
     versioned=False,
     coefficients=None,
     stop=None,
+    extend_low=False,
 ):
     """Replay a full tree or a prefix (no terminal state for a partial tree).
 
@@ -165,7 +214,9 @@ def replay(
     docs = Path(root) / "docs/trace_elements"
     members = endmembers(tables, docs)
     lineage = docs / "M1.7_coupling"
-    source = pd.read_csv(lineage / "M1.7.2_sources.csv", float_precision="round_trip")
+    source = pd.read_csv(
+        docs / "Quickstart_KE/sources.csv", float_precision="round_trip"
+    )
     source = source[source.goal == goal]
     if sources is not None:
         source = sources.copy()
@@ -198,8 +249,16 @@ def replay(
         raise ValueError("missing source history")
     for carrier, group in source.groupby("carrier_at_cut"):
         native = embryos.loc[carrier].to_dict()
-        if custom_ni:
-            # Repartition the conserved totals in 03 on its original normalized basis.
+        if native["CI_ratio"] == 1 and not any(native[z] for z in ("EF", "EC", "OC")):
+            if not coreless_initial(native) or not native["conserved_zero"]:
+                raise ValueError("stale pure CI inventory: regenerate Quickstart 03")
+            if group.loc[group.zone.ne("CI"), "mass_Mearth"].ne(0).any():
+                raise ValueError("non-CI material in coreless seed")
+            native["_no_metal_input"] = True
+        elif not any(native[k] for k in CORE):
+            raise ValueError("unverified coreless seed")
+        elif custom_ni:
+            # Repartition the conserved totals in 03 in mol/kg of the whole body.
             _, local = solve(
                 dict(native, m_e=0.0),
                 dict(native, m_e=1.0),
@@ -238,6 +297,7 @@ def replay(
             native["P"],
             native["T"],
             co_coefficients=kd.params["Co"],
+            extend_low=extend_low,
         )
         if include_local:
             info.update({f"local_{k}": native[k] for k in MASS})
@@ -290,6 +350,7 @@ def replay(
             e.P_equil,
             e.T_equil,
             co_coefficients=kd.params["Co"],
+            extend_low=extend_low,
             parents=(left, right),
             u=u,
             v=v,

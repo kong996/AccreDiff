@@ -55,10 +55,10 @@ def manifest(moru=False, tihfw=False, vcr=False):
         for k in (
             "M1.4_mass_budget/M1.4.14_elements.csv",
             "M1.4_mass_budget/M1.4.14_budget.csv",
-            "M1.7_coupling/M1.7.2_sources.csv",
+            "Quickstart_KE/sources.csv",
             "M1.7_coupling/M1.7.1_events.csv",
             "M1.7_coupling/M1.7.5_snapshots.csv",
-            "M1.7_coupling/M1.7.2_initial.csv",
+            "Quickstart_KE/initial.csv",
             "M1.7_coupling/M1.7.3_events.csv",
             "M1.3_literature_review/parameters/Co_Fischer2017_M01.yaml",
             "M1.3_literature_review/parameters/Co_Fischer2017_M02.yaml",
@@ -90,7 +90,7 @@ def manifest(moru=False, tihfw=False, vcr=False):
         paths.extend(
             DOC / k
             for k in (
-                "M1.7_coupling/M1.7.5_batches.csv",
+                "Quickstart_KE/batches.csv",
                 "M1.7_coupling/M1.7.6_reverse.csv",
             )
         )
@@ -106,8 +106,8 @@ def manifest(moru=False, tihfw=False, vcr=False):
         )
     if vcr:
         paths.extend(
-            DOC / "M1.7_coupling" / x
-            for x in ("M1.7.5_batches.csv", "M1.7.6_reverse.csv")
+            DOC / x
+            for x in ("Quickstart_KE/batches.csv", "M1.7_coupling/M1.7.6_reverse.csv")
         )
         paths.extend(
             [

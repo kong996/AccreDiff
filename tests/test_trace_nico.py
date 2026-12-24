@@ -184,6 +184,21 @@ def test_real(goal, n, m, ni, co, inventory_reference):
     assert len(d) == n + m and sum(d.kind == "initial") == n
     assert (~d.Ni_pressure_ok).sum() == ni and (~d.Co_pressure_ok).sum() == co
     assert d.delta06.max() < 1e-13
+    assert d.Ni_map_delta.notna().all() and d.Ni_map_delta.abs().max() < 1e-12
+    # With beta, 03 and 06 now supply mol/kg of the whole body. Check
+    # absolute phase inventories independently of the exchange-law oracle.
+    tables = ROOT / "examples/quickstart/Tables"
+    initial = pd.read_csv(
+        tables / "03_embryo_bulk_composition.csv", float_precision="round_trip"
+    ).set_index("i")
+    sheet = {4189: "planets_1", 2768: "planets_2", 4755: "planets_3"}[goal]
+    history = pd.read_excel(tables / "06_differentiation.xlsx", sheet_name=sheet)
+    native = pd.concat([initial.loc[d.loc[d.kind == "initial", "target"]], history])
+    for body, row in zip(native.itertuples(), d.itertuples(), strict=True):
+        kg = body.m_e * M_EARTH_KG
+        check(kg, row.mass_kg)
+        check(kg * body.Ni, row.Ni_core_mol)
+        check(kg * body.NiO, row.Ni_mantle_mol)
     assert d.Ni_balance_rel.max() <= 1e-12 and d.Co_balance_rel.max() <= 1e-12
     assert d.iloc[-1].Ni_status == ("native_only" if ni else "development")
     ref, _ = inventory_reference(goal, "Ni")
@@ -210,12 +225,15 @@ def test_real(goal, n, m, ni, co, inventory_reference):
         return
     assert not s.blocked and d.Co_ppm.notna().all()
     assert (d.S_core_min <= d.S_core_max).all()
-    assert d.iloc[-1].Ni_ppm == pytest.approx(1666.820744178923, rel=1e-10)
-    assert d.iloc[-1].Co_ppm == pytest.approx(91.1101109197287, rel=1e-10)
+    assert d.iloc[-1].Ni_ppm == pytest.approx(1657.6411646456781, rel=1e-10)
+    assert d.iloc[-1].Co_ppm == pytest.approx(90.49528723210435, rel=1e-10)
     # Independent S4 with arbitrary phase totals, reconstructed via exchange KD.
     for row in d.itertuples():
         if row.phase == "silicate_only":
-            assert row.branch == "silicate_only" and pd.isna(row.logKD)
+            assert row.no_metal_input and pd.isna(row.logKD)
+            assert row.branch == (
+                "coreless_initial" if row.kind == "initial" else "direct_mantle_mix"
+            )
             assert row.Ni_p == row.Co_p == 0
             assert row.Co_p_mantle == 1 and pd.isna(row.oxygen_kd_direct)
             continue
@@ -231,7 +249,7 @@ def test_4189_independent_co_history():
 
     tables = ROOT / "examples/quickstart/Tables"
     initial = pd.read_csv(
-        DOC / "M1.7_coupling/M1.7.2_initial.csv", float_precision="round_trip"
+        DOC / "Quickstart_KE/initial.csv", float_precision="round_trip"
     ).set_index("carrier")
     native = pd.read_csv(tables / "03_embryo_bulk_composition.csv").set_index("i")
     archived = pd.read_excel(tables / "06_differentiation.xlsx")
@@ -242,6 +260,8 @@ def test_4189_independent_co_history():
     solver = KDCalculator()
 
     def mantle(q, a, x, p, t):
+        if a == 0:
+            return q
         return q * x / (x + a * solver.get_KD("Co", p, t))
 
     bodies = {}
@@ -263,6 +283,9 @@ def test_4189_independent_co_history():
         u, v = e.impactor_core, e.target_mantle
         fe = bulk.Fe * bulk.m_e - a.Fe * a.m_e - (1 - u) * b.Fe * b.m_e
         feo = bulk.FeO * bulk.m_e - (1 - v) * a.FeO * a.m_e
+        if b.Fe == b.Ni == b.Si == b.O == 0:
+            assert abs(fe) < 1e-15 and d == 0
+            fe = 0
         q = m * v + n + d * u
         y = (1 - v) * m + mantle(q, fe, feo, e.P_GPa, e.T_K)
         x = c + m + d + n - y
@@ -283,7 +306,19 @@ def test_inconsistent_silicate_only_inventory():
         .set_index("i")
         .to_dict("index")
     )
+    # Historic case A included metal. Keep the disappearing-phase proof
+    # regression distinct from the current zero-input mixing branch.
     a, b = bodies[4189], bodies[6654]
+    assert b["Fe"] == b["Si"] == b["Ni"] == b["O"] == 0
+    b.update(
+        FeO=3.2598364664321617,
+        NiO=0.05088895475170603,
+        SiO2=3.80889960292414,
+        Fe=0.052250872035800595,
+        Ni=0.1296684947060281,
+        Si=4.857745561165304e-07,
+        O=0.1819203382909409,
+    )
     p, t = 28.07196205467444, 2598.093961509415
     _, local = solve(a, b, 0.7, 0, p, t)
     local["_equilibrium"]["lower_bound"] = -1

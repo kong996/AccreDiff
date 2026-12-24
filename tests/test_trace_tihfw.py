@@ -176,14 +176,17 @@ def test_tihf_iteration():
 
 
 @pytest.mark.parametrize(
-    "goal,events,eligible", [(4189, 285, 260), (2768, 193, 176), (4755, 53, 49)]
+    "goal,events,eligible", [(4189, 285, 260), (2768, 193, 177), (4755, 53, 49)]
 )
-def test_history(goal, events, eligible):
+def test_history(goal, events, eligible, coreless_events):
     h, m = replay_tihfw(ROOT, goal, development=True)
     assert len(h) == events and h.W_delta_logKD.count() == eligible
+    # The beta-weighted 2768 line-5359 crosses the dilute Fe threshold.
+    assert h.W_delta_logKD.notna().equals(h.X_Fe.gt(0.75))
+    if goal == 2768:
+        assert h.set_index("key").at["line-5359", "X_Fe"] > 0.75
     single = h[h.phase == "silicate_only"]
-    lines = {4189: [5267], 2768: [5551, 5770, 5780], 4755: [5277, 5529]}
-    assert list(single.key) == [f"line-{i}" for i in lines[goal]]
+    assert set(single.key) == coreless_events[goal]
     assert single.native_ratio.eq(0).all() and single.iterations.eq(0).all()
     assert (
         single[
@@ -207,11 +210,9 @@ def test_history(goal, events, eligible):
     ).all()
     assert "W_mantle_mol" not in h
     assert len(m) == {4189: 126, 2768: 42, 4755: 14}[goal]
-    sources = pd.read_csv(DOC / "M1.7_coupling/M1.7.2_sources.csv")
+    sources = pd.read_csv(DOC / "Quickstart_KE/sources.csv")
     ids = sources.loc[sources.goal == goal, "carrier_at_cut"]
-    init = pd.read_csv(
-        DOC / "M1.7_coupling/M1.7.2_initial.csv", float_precision="round_trip"
-    )
+    init = pd.read_csv(DOC / "Quickstart_KE/initial.csv", float_precision="round_trip")
     init = init[init.carrier.isin(ids)]
     for el in ["Ti", "Hf", "W"]:
         q = (
