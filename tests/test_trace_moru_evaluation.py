@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from accrediff.trace_elements import evaluate_mo_case, evaluate_moru
+from accrediff.trace_elements import evaluate_mo_case, evaluate_moru, evaluate_nico
 from accrediff.trace_elements import moru_evaluation as module
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,13 +43,28 @@ def test_scopes(goal, n):
     )
     c1 = pd.read_csv(DOC / "Stage_C_Ni_Co/residuals.csv")
     old = c1[(c1.element == "Ni") & (c1.goal == goal)]
+    # Check the archive independently, then compare both current pathways
+    # against strict Ni predictions using the original reference concentrations.
     np.testing.assert_allclose(
         old.residual_dex,
-        d[d.element == "Ni"].residual_dex,
+        np.log10(old.prediction_ppm / old.reference_ppm),
         atol=1e-12,
         rtol=0,
         equal_nan=True,
     )
+    ppm = {4189: 1666.820744178923, 2768: np.nan, 4755: 465.45932515321806}[goal]
+    expected = np.log10(ppm / old.set_index("set_id").reference_ppm)
+    current = evaluate_nico(ROOT, goal, development=True)[0]
+    for table in (current, d):
+        ni = table[table.element == "Ni"].set_index("set_id")
+        assert set(ni.index) == set(expected.index)
+        np.testing.assert_allclose(
+            expected,
+            ni.loc[expected.index, "residual_dex"].astype(float),
+            atol=1e-12,
+            rtol=0,
+            equal_nan=True,
+        )
     np.testing.assert_allclose(
         supply.groupby(["element", "grouping"]).bulk_share.sum(), 1, atol=1e-12, rtol=0
     )

@@ -145,6 +145,45 @@ def pool(parents, name, total, u, v):
     )
 
 
+def _check_single(local, p, t):
+    """Bind the zero-budget certificate to the local oxides and exchange law."""
+    from ..chemistry import KDCalculator
+    from ..differentiation import ForwardKDOSolver, KD_Params
+
+    proof = local["_equilibrium"]
+    if not isinstance(proof, dict) or proof.get("conserved_zero") is not True:
+        raise ValueError("invalid single-phase proof")
+    params = proof.get("params")
+    if not isinstance(params, KD_Params) or (proof.get("P"), proof.get("T")) != (p, t):
+        raise ValueError("invalid single-phase conditions")
+    kd = KDCalculator()
+    target = kd.get_KD("O", p, t)
+    if (
+        params.KD_Si != kd.get_KD("Si", p, t)
+        or params.O_L != 0
+        or any(local[k] for k in ("Fe", "Ni", "Si", "O"))
+        or (params.Fe_t, params.Ni_t, params.Si_t, params.u, params.m, params.n)
+        != (
+            local["FeO"],
+            local["NiO"],
+            local["SiO2"],
+            local["MgO"],
+            2 * local["Al2O3"],
+            local["CaO"],
+        )
+    ):
+        raise ValueError("invalid single-phase inventory")
+    verified = ForwardKDOSolver(params).solve_x_for_KD_O(target, conserved_zero=True)
+    if (
+        verified.phase != "silicate_only"
+        or proof.get("result") != verified
+        or proof.get("lower_bound") != verified.lower_bound
+        or proof.get("target_kd") != target
+        or proof.get("phase") != verified.phase
+    ):
+        raise ValueError("invalid single-phase proof")
+
+
 def evolve(
     key,
     budget,
@@ -192,6 +231,10 @@ def evolve(
     def block(el, why):
         errors.append((el, key, why))
 
+    single = "_equilibrium" in local
+    if single:
+        _check_single(local, p, t)
+
     def assign(el):
         total = getattr(budget, el.lower())
         if el == "Co" and any(x.co is None for x in parents):
@@ -211,7 +254,11 @@ def evolve(
                 block(el, "pressure")
                 if el == "Co":
                     return None
-            if phase != "both":
+            if phase == "both" and single:
+                part = Pair(0, q)
+                if el == "Co":
+                    info.update(net_O_mol=q - bound, branch="silicate_only", logKD=None)
+            elif phase != "both":
                 if parents and (bound if phase == "metal" else q - bound):
                     raise ValueError("inventory in absent phase")
                 part = Pair(q, 0) if phase == "metal" else Pair(0, q)

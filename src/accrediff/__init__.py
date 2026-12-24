@@ -49,6 +49,8 @@ from .differentiation import (
     OLSolver,
     IWCompositionCalculator_v2,
 )
+from .strict_equilibrium import EquilibriumError
+from .strict_quickstart import run_strict_quickstart
 from .differentiation_sulfur import (
     MA2001_FE_S_NI_EPSILON_1873K,
     MA2001_FE_S_NI_GAMMA0_1873K,
@@ -145,6 +147,8 @@ __all__ = [
     "P_to_T",
     "EarlyComUpdater",
     "ForwardKDOSolver",
+    "EquilibriumError",
+    "run_strict_quickstart",
     "OLSolver",
     "IWCompositionCalculator_v2",
     "MA2001_FE_S_NI_EPSILON_1873K",

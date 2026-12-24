@@ -179,16 +179,14 @@ def test_zone_closure():
     "goal,n,m,ni,co",
     [(4189, 143, 142, 0, 0), (2768, 97, 96, 5, 12), (4755, 27, 26, 0, 4)],
 )
-def test_real(goal, n, m, ni, co):
-    s, d = replay(ROOT, goal, development=True)
+def test_real(goal, n, m, ni, co, inventory_reference):
+    s, d = replay(ROOT, goal, development=True, versioned=True)
     assert len(d) == n + m and sum(d.kind == "initial") == n
     assert (~d.Ni_pressure_ok).sum() == ni and (~d.Co_pressure_ok).sum() == co
     assert d.delta06.max() < 1e-13
     assert d.Ni_balance_rel.max() <= 1e-12 and d.Co_balance_rel.max() <= 1e-12
     assert d.iloc[-1].Ni_status == ("native_only" if ni else "development")
-    ref = pd.read_csv(
-        DOC / "M1.7_coupling/M1.7.5_snapshots.csv", float_precision="round_trip"
-    )
+    ref, _ = inventory_reference(goal, "Ni")
     for x in ref[ref.goal == goal].itertuples():
         end = x.snapshot == "end"
         r = d.iloc[-1] if end else d[(d.time_Myr - x.time_Myr).abs() < 1e-10].iloc[0]
@@ -212,10 +210,15 @@ def test_real(goal, n, m, ni, co):
         return
     assert not s.blocked and d.Co_ppm.notna().all()
     assert (d.S_core_min <= d.S_core_max).all()
-    assert d.iloc[-1].Ni_ppm == pytest.approx(1666.8188394339, rel=1e-10)
-    assert d.iloc[-1].Co_ppm == pytest.approx(91.1100448516, rel=1e-10)
+    assert d.iloc[-1].Ni_ppm == pytest.approx(1666.820744178923, rel=1e-10)
+    assert d.iloc[-1].Co_ppm == pytest.approx(91.1101109197287, rel=1e-10)
     # Independent S4 with arbitrary phase totals, reconstructed via exchange KD.
     for row in d.itertuples():
+        if row.phase == "silicate_only":
+            assert row.branch == "silicate_only" and pd.isna(row.logKD)
+            assert row.Ni_p == row.Co_p == 0
+            assert row.Co_p_mantle == 1 and pd.isna(row.oxygen_kd_direct)
+            continue
         kd = 10**row.logKD
         D = kd * (row.local_Fe / 7) / (row.local_FeO / 13)
         assert abs(D * 7 / (13 + D * 7) - row.Co_p) < 1e-12
@@ -267,3 +270,24 @@ def test_4189_independent_co_history():
         check(x, row.Co_core_mol, 1e-10)
         bodies[e.target] = (bulk, x, y)
     assert set(bodies) == {4189}
+
+
+def test_inconsistent_silicate_only_inventory():
+    from accrediff.trace_elements.quickstart import solve
+
+    bodies = (
+        pd.read_csv(
+            ROOT / "examples/quickstart/Tables/03_embryo_bulk_composition.csv",
+            float_precision="round_trip",
+        )
+        .set_index("i")
+        .to_dict("index")
+    )
+    a, b = bodies[4189], bodies[6654]
+    p, t = 28.07196205467444, 2598.093961509415
+    _, local = solve(a, b, 0.7, 0, p, t)
+    local["_equilibrium"]["lower_bound"] = -1
+    with pytest.raises(ValueError, match="single-phase proof"):
+        evolve("test", make(), local, p, t, 0.3, 0.3, development=True)
+    with pytest.raises(ArithmeticError, match="inconsistent inherited"):
+        solve(a, dict(b, O=0), 0.7, 0, p, t)

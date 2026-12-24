@@ -1,5 +1,10 @@
 # AccreDiff
 
+[Quickstart 03 and 06](examples/quickstart/README.md) use the updated
+ForwardKDOSolver by default. The local tag pre-equilibrium-fix-e14fbdb
+preserves the previous solver and reference tables. Saved notebook outputs
+predate this change.
+
 **Trace element test baseline `v1.2.0-dev.1`** · Python version `1.2.0.dev1` · [Current scope, independent review and test handoff](docs/trace_elements/README.md) · [Stable baseline and validation](docs/integration.md)
 
 Phase 2 development is complete. Scientific qualification remains open. Use the trace outputs for diagnostics only. Citation and archive metadata refer to v1.1.0. The GMD instructions below describe the archived v1.0.1 tag.

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from accrediff.trace_elements import trace_tihfw, w_phase_case
+from accrediff.trace_elements import lithophile, trace_tihfw, w_phase_case
 from accrediff.trace_elements.provenance import metrics
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +19,7 @@ def test_permission():
 
 
 @pytest.mark.parametrize("goal,n,k", [(4189, 1052, 3), (2768, 444, 3), (4755, 101, 1)])
-def test_tree(goal, n, k):
+def test_tree(goal, n, k, monkeypatch):
     events, s, stages, c = trace_tihfw(ROOT, goal, development=True)
     assert not events.approved.any() and events.W_status.eq("blocked").all()
     assert events.W_source_rel.max() < 1e-10
@@ -36,7 +36,33 @@ def test_tree(goal, n, k):
     )
     assert stages[stages.element == "W"].mantle_share.isna().all()
     assert ("scaled" in set(s.model)) == (goal == 4189)
-    ref = pd.read_csv(DOC / f"Stage_A_Ti_Hf_W/{goal}_comparisons.csv")
+    archived = pd.read_csv(DOC / f"Stage_A_Ti_Hf_W/{goal}_comparisons.csv")
+    keys = [
+        "goal",
+        "snapshot",
+        "comparison",
+        "element",
+        "run",
+        "apparent_DX",
+        "zero_CS",
+        "within_budget",
+    ]
+    pd.testing.assert_frame_equal(c[keys], archived[keys], rtol=1e-10, atol=1e-12)
+
+    def analytical(d, q, ratio, base, *, phase):
+        # Each stress test varies only one D. Eliminating the phase ratio
+        # gives q_i(D-1)p² + (s+sum(q)+D(m-q_i))p - Dm = 0.
+        assert ((d > 0).sum(axis=1) <= 1).all()
+        assert (ratio == 0) == (phase == "silicate_only")
+        if base is None:
+            return d * ratio / (1 + d * ratio), 0
+        metal, sil = base
+        a = q * (d - 1)
+        b = sil + q.sum(axis=1, keepdims=True) + d * (metal - q)
+        return 2 * d * metal / (b + np.sqrt(b * b + 4 * a * d * metal)), 0
+
+    monkeypatch.setattr(lithophile, "solve_ratios", analytical)
+    _, ref = lithophile.replay_tihfw(ROOT, goal, development=True)
     # Direct silicate fractions can change argmax among co-carried leaves.
     # Require BOTH IDs to attain the maximum on the same initial carrier.
     for i in c.index[c.worst_origin != ref.worst_origin]:

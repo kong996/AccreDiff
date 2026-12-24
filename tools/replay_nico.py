@@ -33,7 +33,13 @@ def manifest(moru=False, tihfw=False, vcr=False):
     paths += list((ROOT / "src/accrediff/trace_elements").glob("*.py"))
     paths += [
         ROOT / "src/accrediff" / x
-        for x in ("chemistry.py", "constant.py", "differentiation.py")
+        for x in (
+            "chemistry.py",
+            "constant.py",
+            "differentiation.py",
+            "strict_equilibrium.py",
+            "strict_quickstart.py",
+        )
     ]
     paths += [
         Path(__file__).resolve(),

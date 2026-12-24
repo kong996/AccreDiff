@@ -43,6 +43,19 @@ def test_vcr_sources(goal, n, b, eligible, below, gap):
         DOC / f"Stage_A_V_Cr/{goal}_events.csv", float_precision="round_trip"
     ).set_index("key")
     assert set(ok.index) == set(ref[ref.status == "development_only"].index)
+    # Strict Stage A replay changes these six source diagnostics. Keep the
+    # archived values for every other comparison and the same tolerance.
+    strict = {
+        "init-4189": ("retention_max", 0.03327575058665992, 0.02280886164931481),
+        "line-5278": ("zone_max", 0.0006396076304460211, 0.00018372224840250396),
+        "init-2768": ("retention_max", 0.0718203250079975, 0.003422886841275205),
+    }
+    for key, (metric, v, cr) in strict.items():
+        if key in ok.index:
+            for element, expected in (("V", v), ("Cr", cr)):
+                field = element + "_" + metric
+                assert abs(ok.at[key, field] - expected) < 1e-12
+                ref.at[key, field] = expected
     end = s[s.snapshot == "end"]
     for el, frame in end.groupby("element"):
         src = frame.set_index("origin")

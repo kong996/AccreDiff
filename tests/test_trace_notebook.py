@@ -22,6 +22,9 @@ def test_interactive_parameters(element):
     np.testing.assert_array_equal(
         short.oxygen_floor_history, full.oxygen_floor_history[:153]
     )
+    np.testing.assert_array_equal(
+        short.silicate_only_history, full.silicate_only_history[:153]
+    )
     np.testing.assert_array_equal(short[element + "_ppm"], full[element + "_ppm"][:153])
     _, original = replay(ROOT, development=True)
     assert full.iloc[-1][element + "_ppm"] != original.iloc[-1][element + "_ppm"]
@@ -63,7 +66,8 @@ def test_no_cross_experiment_aggregation():
     b = experiment.query(subset)
     grouped = metrics(a, ["zone"])
     assert grouped.experiment_id.eq(identity).all()
-    assert grouped.oxygen_floor_history.all()
+    assert not grouped.oxygen_floor_history.any()
+    assert grouped.silicate_only_history.all()
     mixed = pd.concat([a[a.zone != "OC"], b[b.zone == "OC"]])
     with pytest.raises(ValueError, match="mixed populations"):
         metrics(mixed, ["zone"])
@@ -73,15 +77,36 @@ def test_no_cross_experiment_aggregation():
         metrics(a.assign(experiment_id=" "))
 
 
-def test_small_metal_phase_is_visible_through_ancestry():
-    h, sources, stages = trace_nico(ROOT, development=True)
-    row = h.loc[h.oxygen_floor]
-    assert row.key.tolist() == ["line-5267"]
-    assert row.oxygen_kd_direct.item() == pytest.approx(0.45056310445555)
-    assert h.oxygen_floor_history.iloc[-1]
-    assert not h.loc[h.kind == "initial", "oxygen_floor_history"].any()
+def test_silicate_only_uses_reserved_oxygen_and_preserves_bypass():
+    h, sources, stages = trace_nico(ROOT, development=True, stop=142)
+    single = h.phase.eq("silicate_only")
+    assert h.loc[single, "key"].tolist() == ["line-5267"]
+    assert not h.oxygen_floor.any() and not h.oxygen_floor_history.any()
+    assert h.loc[single, ["oxygen_kd_direct", "logKD"]].isna().all().all()
+    event = h.loc[single].iloc[0]
+    assert event.local_Fe == event.local_Ni == event.local_Si == event.local_O == 0
+    assert event.Co_pressure_ok and event.Ni_pressure_ok
+    for el in ("Ni", "Co"):
+        assert event[el + "_p"] == 0
+        assert event[el + "_Q"] > 0
+        assert event[el + "_core_mol"] == event[el + "_locked_core"] > 0
+        assert event[el + "_mantle_mol"] == pytest.approx(
+            event[el + "_locked_mantle"] + event[el + "_Q"], rel=1e-12
+        )
+    parent = h.loc[h.key.eq("init-6654")].iloc[0]
+    assert event.net_O_mol == pytest.approx(event.u * parent.Co_core_mol, rel=1e-12)
+    assert event.O_before - event.O_after == pytest.approx(event.net_O_mol, rel=1e-10)
+    ancestry = {}
+    for row in h.itertuples():
+        ancestry[row.key] = row.phase == "silicate_only" or any(
+            ancestry[k] for k in row.parents
+        )
+        assert row.silicate_only_history == ancestry[row.key]
+    assert h.silicate_only_history.sum() == 62
+    assert h.silicate_only_history.iloc[-1]
     for frame in (sources, stages):
-        assert frame.loc[frame.snapshot == "end", "oxygen_floor_history"].all()
+        assert not frame.oxygen_floor_history.any()
+        assert frame.loc[frame.snapshot == "end", "silicate_only_history"].all()
 
 
 def test_invalid_unused_coefficient_is_rejected():

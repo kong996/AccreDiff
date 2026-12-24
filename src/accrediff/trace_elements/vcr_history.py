@@ -38,10 +38,14 @@ def audit(row, calc):
     m = fsum(row["local_" + k] for k in CORE)
     s = fsum(row["local_" + k] for k in MANTLE) + row["local_Al2O3"]
     p, t = row["P_GPa"], row["T_K"]
-    local = Local(
-        p, t, m, s, row["local_Fe"], row["local_FeO"], row["local_O"], row["local_Si"]
-    )
-    iw = local.iw(m, s)
+    phase = row["phase"]
+    positive(*(row["local_" + k] for k in CORE + MANTLE))
+    if (
+        phase not in ("silicate_only", "two_phase")
+        or not s
+        or (phase == "silicate_only") != (m == 0)
+    ):
+        raise ValueError("inconsistent native phase")
     info = {
         k: row[k]
         for k in (
@@ -57,12 +61,24 @@ def audit(row, calc):
             "v",
         )
     }
+    info.update(phase=phase, X_FeO=row["local_FeO"] / s)
+    if phase == "silicate_only":
+        # A pressure bin remains meaningful without a metal phase. Metal
+        # mole fractions, the IW proxy and exchange diagnostics do not.
+        info.update(IW_X_native=None, X_O=None, X_Si=None, X_Fe=None)
+        for k, n in VALENCE.items():
+            info[k + "_branch"] = pressure(k, p)
+            info[k + "_effective_n"] = n
+        return info, None
+    local = Local(
+        p, t, m, s, row["local_Fe"], row["local_FeO"], row["local_O"], row["local_Si"]
+    )
+    iw = local.iw(m, s)
     info.update(
         IW_X_native=iw,
         X_O=local.oxygen / m,
         X_Si=local.silicon / m,
         X_Fe=local.fe / m,
-        X_FeO=local.feo / s,
     )
     for k, n in VALENCE.items():
         branch = pressure(k, p)
@@ -112,6 +128,9 @@ def advance(row, calc, parents, initial):
         info[k + "_bulk_ppm"] = x * Elements[k] * 1000 / row["mass_kg"]
     causes = list(dict.fromkeys(c for parent in parents for c in parent.causes))
     info["inherited"] = bool(causes)
+    info["inherited_no_two_phase"] = any(c.endswith(":no_two_phase") for c in causes)
+    if native is None:
+        causes.append(row["key"] + ":no_two_phase")
     info["joint_domain"] = "unverified"
     for k in VALENCE:
         if info[k + "_branch"] not in ("M01", "M02"):
@@ -123,6 +142,8 @@ def advance(row, calc, parents, initial):
         if any(info[k + "_branch"] not in ("M01", "M02") for k in VALENCE)
         else "pressure_ok"
     )
+    # Keep pressure coverage distinct from phase availability.
+    info["local_phase_status"] = "no_two_phase" if native is None else "two_phase"
     if causes:
         info.update(status="blocked", first_cause=causes[0], cause_count=len(causes))
         return Node(bulk, (), lith, {}, tuple(causes)), info

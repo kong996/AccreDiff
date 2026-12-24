@@ -2450,8 +2450,12 @@ class ForwardKDOSolverSulfur:
                 enforce_z_box=True,
                 enforce_d_nonneg=True,
                 KD_oxygen="Fischer",
-            ).solve_x_for_KD_O(target, tol=1e-8, grid_N=400)
-            return float(result.x_) if math.isfinite(result.x_) else None
+            ).solve_x_for_KD_O(target, tol=1e-12, conserved_zero=False)
+            # The strict proxy uses ideal FeO activity only as a seed. Do
+            # not import a silicate-only phase rule into the sulfur model.
+            if result.phase != "two_phase" or not 0.0 < result.x_ < self.p.Fe_t:
+                return None
+            return float(result.x_)
         except (ValueError, ArithmeticError, OverflowError):
             return None
 

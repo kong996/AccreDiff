@@ -219,6 +219,7 @@ def metrics(frame, by=(), *, expected=None):
             "experiment_id",
             "state_key",
             "oxygen_floor_history",
+            "silicate_only_history",
         )
         if k in frame
     )
@@ -236,7 +237,7 @@ def metrics(frame, by=(), *, expected=None):
         out = frame.groupby(list(by), dropna=False, as_index=False)[cols].sum(
             min_count=1
         )
-        for field in ("experiment_id", "oxygen_floor_history"):
+        for field in ("experiment_id", "oxygen_floor_history", "silicate_only_history"):
             if field in frame:
                 out[field] = frame[field].iloc[0]
     for col, name in zip(cols, ("mass", "bulk", "core", "mantle"), strict=True):

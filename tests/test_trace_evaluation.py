@@ -148,7 +148,7 @@ def test_real(goal, count):
             ("BSM_YM20", 360, 96),
             ("BSM_T13", 330, 71),
         ]:
-            vals = [log10(1666.8188394339 / ni), log10(91.1100448516 / co)]
+            vals = [log10(1666.820744178923 / ni), log10(91.1101109197287 / co)]
             np.testing.assert_allclose(
                 d.loc[key].loc[["Ni", "Co"], "residual_dex"], vals, atol=1e-12, rtol=0
             )
@@ -156,7 +156,10 @@ def test_real(goal, count):
                 key, "diagnostic_log_rmse"
             ] == pytest.approx(np.sqrt(np.mean(np.square(vals))), abs=1e-12)
         np.testing.assert_allclose(
-            c.delta_pp, [-5.2498205491, 5.2501794509, 1.2501794509], atol=1e-10, rtol=0
+            c.delta_pp,
+            [-5.249822884256754, 5.250177115743246, 1.250177115743246],
+            atol=1e-10,
+            rtol=0,
         )
     else:
         assert d[d.element == "Co"].prediction_ppm.isna().all()

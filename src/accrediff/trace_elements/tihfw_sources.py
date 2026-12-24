@@ -88,6 +88,8 @@ def trace_tihfw(root, goal=4189, *, development=False):
                 path = []
                 for r, (p, sil) in zip(tree.itertuples(), transfers, strict=True):
                     metal = p[j, i]
+                    if r.phase == "silicate_only" and (metal != 0 or sil[j, i] != 1):
+                        raise ArithmeticError("single-phase Ti/Hf transfer mismatch")
                     path.append(
                         (
                             Transfer(r.key, r.parents, r.u, r.v, metal, sil[j, i]),

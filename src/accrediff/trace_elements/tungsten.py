@@ -123,12 +123,26 @@ def audit(row):
     """Native dilute correction only. Missing Na and domain prevent W phases."""
     M = fsum(row["local_" + k] for k in CORE)
     S = fsum(row["local_" + k] for k in MANTLE) + row["local_Al2O3"]
-    if M <= 0 or S <= 0:
-        raise ValueError("missing phase")
-    x = {k: row["local_" + k] / M for k in CORE}
-    x.update(W=0.0, C=0.0, S=0.0)
+    positive(*(row["local_" + k] for k in CORE + MANTLE))
+    single = row.get("phase") == "silicate_only"
+    if S <= 0 or (M == 0) != single:
+        raise ValueError("missing or inconsistent phase")
     grams = {k: row["local_" + k] * MASS[k] for k in MANTLE}
     wt = {k: 100 * v / fsum(grams.values()) for k, v in grams.items()}
+    if single:
+        return {
+            "native_ratio": 0.0,
+            **{k + "_wt_native": v for k, v in wt.items()},
+            "W_status": "blocked",
+            "Jennings_flags": "silicate_only|missing_Na2O|joint_domain_unknown",
+            "Huang_flags": "silicate_only|missing_NBO_T|missing_Huang_activity|joint_domain_unknown",
+            "X_Fe": None,
+            "X_Si": None,
+            "X_O": None,
+            "IW_X": None,
+        }
+    x = {k: row["local_" + k] / M for k in CORE}
+    x.update(W=0.0, C=0.0, S=0.0)
     flags = filters(x, wt)
     result = {
         "native_ratio": M / S,

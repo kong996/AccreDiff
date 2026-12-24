@@ -194,7 +194,23 @@ def test_real(goal, n, k, valid):
     assert (h.Mo_phase_status == "blocked").all()
     assert h.Jennings_flags.str.contains("missing_Na2O").all()
     assert not any(("mantle" in c or "core" in c) for c in h.columns)
-    assert (h.Ru_mode == 4).all() and (h.X_S == 0).all() and (h.X_C == 0).all()
+    assert (h.Ru_mode == 4).all()
+    single = h.phase.eq("silicate_only")
+    assert (
+        set(h.loc[single, "key"])
+        == {
+            4189: {"line-5267"},
+            2768: {"line-5551", "line-5770", "line-5780"},
+            4755: {"line-5277", "line-5529"},
+        }[goal]
+    )
+    assert h.loc[~single, ["X_S", "X_C"]].eq(0).all().all()
+    for flag in ("Jennings_flags", "Huang_flags"):
+        assert h[flag].str.contains("no_two_phase").equals(single)
+    assert h.loc[single, "FeO_wt_native"].gt(0).all()
+    missing = ["X_" + x for x in ("Fe", "Ni", "Si", "O", "S", "C", "Mo")]
+    missing += ["log_gamma_Fe", "log_gamma_Mo", "delta_logKD_dilute"]
+    assert h.loc[single, missing].isna().all().all()
     # Compare independent initial carrier ledger to all three final masses.
     frozen = pd.read_csv(
         DOC / "M1.7_coupling/M1.7.2_initial.csv", float_precision="round_trip"

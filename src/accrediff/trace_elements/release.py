@@ -25,7 +25,7 @@ from .core import check, positive
 from .evaluation import Eligibility, compare, references, structural
 from .release_checks import benchmarks, parameters, require, rows
 
-PIN = "e0fbd0fcde5fb8187742b399d1c90c3e4feb02b95f27be080f8e4895d4434da9"
+PIN = "de399b44039f96afdcf1638cb20315e4b20bec87803f49236f146db514271bd7"
 BATCHES = {
     "Ni_Co": (evaluate_nico, ("residuals", "scores", "cmf", "audit")),
     "Mo_Ru": (evaluate_moru, ("bulk", "silicate", "coverage", "supply")),

@@ -165,6 +165,29 @@ def test_history(goal, size, valid, below, gap):
     h, l = replay_vcr(ROOT, goal, development=True)
     assert len(h) == size and h.status.eq("development_only").sum() == valid
     assert h.iloc[-1].status == "blocked"
+    single = h.phase.eq("silicate_only")
+    assert (
+        set(h.loc[single, "key"])
+        == {
+            4189: {"line-5267"},
+            2768: {"line-5551", "line-5770", "line-5780"},
+            4755: {"line-5277", "line-5529"},
+        }[goal]
+    )
+    assert h.local_phase_status.eq("no_two_phase").equals(single)
+    affected = single | h.inherited_no_two_phase
+    assert affected.sum() == {4189: 62, 2768: 24, 4755: 13}[goal]
+    assert h.loc[affected, "status"].eq("blocked").all()
+    assert h.loc[single, "X_FeO"].gt(0).all()
+    missing = [
+        "IW_X_native",
+        "X_Fe",
+        "X_O",
+        "X_Si",
+        "V_logDX_dilute",
+        "Cr_logDX_dilute",
+    ]
+    assert h.loc[single, missing].isna().all().all()
     ref = pd.read_csv(
         DOC / "M1.7_coupling/M1.7.2_initial.csv", float_precision="round_trip"
     )

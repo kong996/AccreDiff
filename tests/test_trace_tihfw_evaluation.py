@@ -6,7 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from accrediff.trace_elements import evaluate_tihfw, evaluate_w_case
+from accrediff.constant import Elements
+from accrediff.trace_elements import evaluate_tihfw, evaluate_w_case, replay_tihfw
 from accrediff.trace_elements.tihfw_evaluation import required_w
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +37,10 @@ def test_real(goal, n):
     oracle = oracle[(oracle.goal == goal) & (oracle.snapshot == "end")].set_index(
         ["element", "model", "run"]
     )
+    history, reports = replay_tihfw(ROOT, goal, development=True)
+    current = reports[reports.snapshot == "end"].set_index(
+        ["element", "comparison", "run"]
+    )
     for el in ["Ti", "Hf"]:
         rows = d[d.element == el]
         base = rows[rows.model == "D0"].set_index("set_id")
@@ -55,7 +60,7 @@ def test_real(goal, n):
                 assert r.delta_vs_D0_dex == 0
             else:
                 ratio = (
-                    oracle.at[(el, r.model, r.run), "mantle_mol"]
+                    current.at[(el, "D0_vs_finite_" + r.model, r.run), "reference_mol"]
                     / oracle.at[(el, "D0", "D0"), "mantle_mol"]
                 )
                 assert abs(log10(ratio) - r.delta_vs_D0_dex) < 1e-12
@@ -74,8 +79,26 @@ def test_real(goal, n):
             )
     if goal == 4189:
         base = s[s.model == "D0"].set_index("set_id")
+        # D0 mantle inventory stays fixed. The strict major-element solution
+        # changes the mantle mass denominator, so check both histories.
+        old = pd.read_csv(
+            DOC / "Stage_A_Ti_Hf_W/4189_events.csv", float_precision="round_trip"
+        )
+        refs = d[(d.model == "D0") & (d.set_id == "BSE_PO14")].set_index("element")
+
+        def rmse(end):
+            sil_kg = end.mass_kg * (1 - end.CMF)
+            errors = []
+            for el in ("Ti", "Hf"):
+                mass_g = oracle.at[(el, "D0", "D0"), "mantle_mol"] * Elements[el]
+                errors.append(
+                    log10(mass_g * 1000 / sil_kg / refs.at[el, "reference_ppm"])
+                )
+            return np.sqrt(np.mean(np.square(errors)))
+
+        assert rmse(old.iloc[-1]) == pytest.approx(0.12751151531790403, abs=1e-12)
         assert base.at["BSE_PO14", "diagnostic_log_rmse"] == pytest.approx(
-            0.12751151531790403, abs=1e-12
+            rmse(history.iloc[-1]), abs=1e-12
         )
         x = s[(s.model == "scaled") & (s.run == "X7")].set_index("set_id")
         assert (

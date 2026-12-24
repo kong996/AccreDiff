@@ -7,7 +7,7 @@ import pandas as pd
 
 from ..chemistry import KDCalculator, MolarMassCalculator
 from ..constant import M_EARTH_KG
-from ..differentiation import ForwardKDOSolver, KD_Params
+from ..strict_quickstart import _equilibrate
 from .core import CO, NI, Budget, O, check, domain, evolve, fractions, positive
 
 CORE = ("Fe", "Ni", "Si", "O")
@@ -54,7 +54,6 @@ def endmembers(tables, docs):
 
 def solve(a, b, u, v, p, t, global_k=None, *, kd=None):
     """Native normalized amounts times Earth masses, as in 06."""
-    # Keep 06 multiplication order for global impacts (x*k)*0.05.
     q = {}
     locked = {}
     for k in MASS:
@@ -63,38 +62,22 @@ def solve(a, b, u, v, p, t, global_k=None, *, kd=None):
             q[k], locked[k] = y * u, x + y * (1 - u)
         else:
             q[k], locked[k] = (
-                (x * v if global_k is None else x * global_k * 0.05) + y,
+                x * v + y,
                 x * (1 - v),
             )
     if kd is None:
         kd = KDCalculator()
-    params = KD_Params(
-        q["FeO"] + q["Fe"],
-        q["NiO"] + q["Ni"],
-        q["SiO2"] + q["Si"],
-        q["Fe"] + q["Ni"] + 2 * q["Si"] - q["O"],
-        kd.get_KD("Ni", p, t),
-        kd.get_KD("Si", p, t),
-        q["MgO"],
-        2 * q["Al2O3"],
-        q["CaO"],
-    )
-    res = ForwardKDOSolver(
-        params, nonneg="clip", enforce_z_box=True, enforce_d_nonneg=True
-    ).solve_x_for_KD_O(kd.get_KD("O", p, t), tol=1e-12, max_iter=300, grid_N=400)
-    local = dict(
-        q,
-        FeO=res.x_,
-        NiO=res.y_,
-        SiO2=res.z_,
-        Fe=res.a_,
-        Ni=res.b_,
-        Si=res.c_,
-        O=res.d_,
-    )
-    check(params.Ni_t, res.b_ + res.y_)
+    log = []
+    local = _equilibrate(q, b["O_L"] * b["m_e"] * u, b["conserved_zero"], p, t, kd, log)
+    if log[0]["phase"] == "silicate_only":
+        local["_equilibrium"] = log[0]
     m = a["m_e"] + b["m_e"]
-    return dict({k: (locked[k] + local[k]) / m for k in MASS}, m_e=m), local
+    return dict(
+        {k: (locked[k] + local[k]) / m for k in MASS},
+        m_e=m,
+        O_L=(a["O_L"] * a["m_e"] + b["O_L"] * b["m_e"]) / m,
+        conserved_zero=a["conserved_zero"] and b["conserved_zero"],
+    ), local
 
 
 def _step(key, bulk, local, budget, p, t, **options):
@@ -106,15 +89,17 @@ def _step(key, bulk, local, budget, p, t, **options):
     state, info = evolve(
         key, budget, local, p, t, core / total, other, development=True, **options
     )
-    # Reconstruct the actual denominator before the native absolute floor.
-    # Keep the original phase amounts for reference replay, including failures.
+    phase = local.get("_equilibrium", {}).get("phase", "two_phase")
     metal = fsum(local[k] for k in CORE)
     silicate = fsum(local[k] for k in MANTLE) + local["Al2O3"]
     x = local["FeO"] / silicate if silicate else 0.0
-    den = (1.148 * x + 1.319 * x**2) * metal**2
+    den = 1.148 * x + 1.319 * x**2
     info.update(
-        oxygen_floor=den <= 1e-15,
-        oxygen_kd_direct=local["Fe"] * local["O"] / den if den else None,
+        phase=phase,
+        oxygen_floor=False,
+        oxygen_kd_direct=(local["Fe"] / metal) * (local["O"] / metal) / den
+        if metal and den
+        else None,
         major_kg=budget.major,
         locked_kg=budget.locked,
         free_kg=budget.free,
@@ -193,9 +178,14 @@ def replay(
         raise ValueError("inconsistent origin")
     if not source.zone.isin(members).all():
         raise ValueError("unknown composition")
-    embryos = pd.read_csv(tables / "03_embryo_bulk_composition.csv").set_index(
-        "i", verify_integrity=True
-    )
+    embryos = pd.read_csv(
+        tables / "03_embryo_bulk_composition.csv", float_precision="round_trip"
+    ).set_index("i", verify_integrity=True)
+    if not (
+        pd.api.types.is_bool_dtype(embryos.conserved_zero)
+        and embryos.conserved_zero.eq(embryos.O_L.eq(0)).all()
+    ):
+        raise ValueError("invalid O_L provenance")
     tree = pd.read_csv(lineage / "M1.7.1_events.csv")
     tree = tree[tree.sheet == sheet]
     events = pd.read_excel(tables / "05_impact_events.xlsx", sheet_name=sheet)
@@ -287,8 +277,8 @@ def replay(
             e.k_mantle if e.events == "global" else None,
             kd=kd,
         )
-        positive(*(getattr(r, k) for k in native))
-        delta = max(abs(native[k] - getattr(r, k)) for k in native)
+        positive(*(getattr(r, k) for k in (*MASS, "m_e")))
+        delta = max(abs(native[k] - getattr(r, k)) for k in (*MASS, "m_e"))
         if (not custom_ni and delta > 1e-12) or abs(native["m_e"] - r.m_e) > 1e-13:
             raise ValueError(f"06 mismatch {line.raw_line}: {delta}")
         budget = Budget.combine([left.budget, right.budget])

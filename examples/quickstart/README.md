@@ -1,10 +1,38 @@
 ## 📓 Quickstart Notebooks
 
-Run **01–07 in order** for the GMD workflow. The benchmark checks those seven notebooks only.
+### Default sulfur-free solver in 03 and 06
+
+Run 01–07 in order with the current checkout installed. The original
+ForwardKDOSolver.solve_x_for_KD_O now checks balances and residuals automatically.
+Rebuild 03 before 06 if your CSV lacks O_L or conserved_zero.
+The local tag pre-equilibrium-fix-e14fbdb preserves the prior version.
+
+The optional in-memory diagnostic replay from this directory reads the 02 endmembers, the initial IDs, masses, mixing fractions and
+P–T from 03, and the 05 event ledger. It rebuilds all phase inventories in
+memory. The saved 03 compositions and 06 results are never used as solutions.
+
+```python
+import accrediff as ad
+
+strict = ad.run_strict_quickstart("Tables")
+d = strict.diagnostics
+print(d.groupby(["stage", "phase"]).size())
+print(d.loc[d.phase == "silicate_only",
+            ["sheet", "row", "impactor_id", "P", "T", "target_kd", "lower_bound"]])
+print(d[["Ni_error", "Si_error", "O_error", "balance_rel"]].max())
+print(strict.events["planets_2"].tail(2))
+```
+
+Rows are zero-based within each sheet. Saved notebook outputs are historical. The [numerical contract](../../docs/trace_elements/strict_equilibrium.md)
+explains the six single-phase outcomes and limits of the model.
+
+### Notebook regression
+
+The benchmark checks 01–07 against the current development tables.
 
 ### Separate trace-element experiment
 
-[08 — Ni and Co on 4189](08_Trace_element_test.ipynb) is a retained development example. Its step-by-step testing workflow is paused. The outputs include a known oxygen-equilibrium issue in the ancestry of 4189. Read the [scientific review and handoff](../../docs/trace_elements/README.md) before interpreting any results.
+[08 — Ni and Co on 4189](08_Trace_element_test.ipynb) is a retained development example. Its step-by-step testing workflow is paused. Rerunning 08 uses the corrected 4189 history. Saved outputs retain the historical oxygen-equilibrium issue. Read the [scientific review and handoff](../../docs/trace_elements/README.md) before interpreting any results.
 
 ---
 
@@ -77,7 +105,7 @@ This notebook establishes the bulk composition of planetary embryos at the end o
 - How to load collision records and filter events within the gas disk lifetime (≤ 5 Myr)
 - How to use `CollisionTracer` to reconstruct compositional mixing from full merger histories
 - How to compute meteorite mass fractions and thermodynamic conditions (P, T)
-- How to use `EarlyComUpdater` to assign geochemical bulk compositions to each particle
+- How to use `initialize_quickstart` to assign geochemical bulk compositions to each particle
 - How to filter embryos (m ≥ 0.05 M⊕) and visualize CI-normalized spider diagrams
 - How to export the full particle dataset to CSV
 

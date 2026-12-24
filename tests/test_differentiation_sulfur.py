@@ -5,6 +5,7 @@ import pytest
 import pandas as pd
 
 from accrediff.differentiation import ForwardKDOSolver, KD_Params
+from accrediff.strict_equilibrium import EquilibriumError
 from accrediff.chemistry import MolarMassCalculator
 from accrediff.constant import Elements
 from accrediff.differentiation_sulfur import (
@@ -301,6 +302,56 @@ def solver(params, model="rose_weston", **kwargs):
         sulfur_grid_N=8,
         **kwargs,
     )
+
+
+@pytest.mark.parametrize(
+    "sulfur, expected_x, expected_s_met",
+    [
+        (0.0, 0.2191323880771549, 0.0),
+        (0.01, 0.2178795287281149, 0.009881432805329935),
+    ],
+)
+def test_fischer_proxy_is_only_a_hint_even_at_zero_sulfur(
+    monkeypatch, sulfur, expected_x, expected_s_met,
+):
+    # Frozen final states from the pre-strict sulfur solver. It uses effective
+    # Ni activities even at S_t=0, unlike the sulfur-free FeO seed calculation.
+    p = sulfur_params(sulfur)
+    engine = solver(p)
+    proxy_results = []
+    original = ForwardKDOSolver.solve_x_for_KD_O
+
+    def checked_proxy(self, target, **kwargs):
+        assert self.KD_oxygen == "Fischer"
+        r = original(self, target, **kwargs)
+        assert r.phase == "two_phase"
+        assert max(map(abs, r.residuals)) <= 1e-12
+        metal = math.fsum((r.a_, r.b_, r.c_, r.d_))
+        silicate = math.fsum((r.x_, r.y_, r.z_, p.u, p.m, p.n))
+        actual = (r.a_ / metal) * (r.d_ / metal) / (r.x_ / silicate)
+        assert actual == pytest.approx(target, rel=1e-12, abs=0.0)
+        proxy_results.append(r)
+        return r
+
+    monkeypatch.setattr(ForwardKDOSolver, "solve_x_for_KD_O", checked_proxy)
+    result = engine.solve_x_for_KD_O(0.01, grid_N=30)
+    assert proxy_results
+    assert result.x_ != pytest.approx(proxy_results[0].x_)
+    assert result.overall_converged
+    assert result.x_ == pytest.approx(expected_x, rel=1e-12, abs=0.0)
+    assert result.S_met_ == pytest.approx(expected_s_met, rel=1e-12, abs=0.0)
+
+    def no_verified_seed(*args, **kwargs):
+        raise EquilibriumError("Unavailable sulfur-free FeO seed")
+
+    monkeypatch.setattr(ForwardKDOSolver, "solve_x_for_KD_O", no_verified_seed)
+    assert engine._oxygen_seed_from_sulfur_free_limit(0.01) is None
+    unseeded = engine.solve_x_for_KD_O(0.01, grid_N=30)
+    assert unseeded.overall_converged
+    for name in ("x_", "y_", "z_", "a_", "b_", "c_", "d_", "S_met_", "S_sil_"):
+        assert getattr(unseeded, name) == pytest.approx(
+            getattr(result, name), rel=1e-12, abs=0.0,
+        )
 
 
 def test_standalone_types_keep_input_output_shape_without_inheritance():

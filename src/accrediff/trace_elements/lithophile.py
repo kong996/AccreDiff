@@ -14,17 +14,25 @@ from .tungsten import audit
 ELEMENTS = ("Ti", "Hf")
 
 
-def solve_ratios(d, q, ratio, base=None, *, dual=False):
+def solve_ratios(d, q, ratio, base=None, *, dual=False, phase="two_phase"):
     """Return metal fractions for both elements, either fixed or jointly iterated."""
     if (
         not np.isfinite(ratio)
-        or ratio <= 0
+        or phase not in ("two_phase", "silicate_only")
+        or ratio < 0
+        or (ratio == 0) != (phase == "silicate_only")
         or not np.isfinite(d).all()
         or (d < 0).any()
         or not np.isfinite(q).all()
         or (q < 0).any()
     ):
         raise ValueError("invalid Ti/Hf input")
+
+    if phase == "silicate_only":
+        # For finite D, D*r/(1 + D*r) is exactly zero at r=0. There is
+        # no active metal denominator to iterate in the scaled stress test.
+        metal = np.zeros_like(d, dtype=float)
+        return (metal, np.ones_like(metal), 0) if dual else (metal, 0)
 
     def split(r):
         z = d * r
@@ -88,6 +96,9 @@ def physical_base(row, parents):
         "non_Ni_core_fraction"
     ] + row["Ni_core_mol"] * NI
     major = (core, row["major_kg"] - core)
+    if row["phase"] == "silicate_only":
+        # Preserve the product's major-phase masses for subsequent impacts.
+        return major, None
     if parents:
         (_, m), (b, n) = parents
         participating = m * row["v"] + b * row["u"] + n
@@ -135,10 +146,10 @@ def _walk(rows, leaves, ds, coupled, lgi, transfers=None):
         major, base = physical_base(row, parents) if coupled else (None, None)
         args = (ds, q.sum(axis=2), row["native_ratio"], base if coupled else None)
         if transfers is not None:
-            p, sil, steps = solve_ratios(*args, dual=True)
+            p, sil, steps = solve_ratios(*args, dual=True, phase=row["phase"])
             transfers.append((p, sil))
         else:
-            p, steps = solve_ratios(*args)
+            p, steps = solve_ratios(*args, phase=row["phase"])
             sil = 1 - p
         c = locked_c + q * p[:, :, None]
         m = locked_m + q * sil[:, :, None]
@@ -259,6 +270,7 @@ def _replay(root, goal, *, development, collector=None):
                         "key",
                         "target",
                         "kind",
+                        "phase",
                         "time_Myr",
                         "P_GPa",
                         "T_K",

@@ -20,13 +20,30 @@ def audit_local(row):
     positive(*metal.values(), *oxide.values())
     M = fsum(metal.values())
     S = fsum(oxide.values())
-    if not M or not S:
-        raise ValueError("missing native phase")
+    phase = row["phase"]
+    if (
+        phase not in ("silicate_only", "two_phase")
+        or not S
+        or (phase == "silicate_only") != (M == 0)
+    ):
+        raise ValueError("inconsistent native phase")
+    if phase == "silicate_only":
+        # The silicate mass and bulk ledgers remain defined. A zero metal
+        # inventory does not define mole fractions, even for absent solutes.
+        return {
+            "phase": phase,
+            **{"X_" + k: None for k in (*CORE, "C", "S", "Mo")},
+            "FeO_wt_native": 100 * oxide["FeO"] / S,
+            "Jennings_flags": "no_two_phase|missing_Na2O|joint_domain_unknown",
+            "Huang_flags": "no_two_phase|missing_NBO_T|missing_Huang_activity|joint_domain_unknown",
+            "Mo_phase_status": "blocked",
+        }
     x = {k: v / M for k, v in metal.items()}
     x.update(C=0.0, S=0.0, Mo=0.0)
     feo = 100 * oxide["FeO"] / S
     flags = filters(x, feo, None)
     result = {
+        "phase": phase,
         **{"X_" + k: v for k, v in x.items()},
         "FeO_wt_native": feo,
         "Jennings_flags": "|".join((*flags, "joint_domain_unknown")),

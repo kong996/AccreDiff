@@ -139,6 +139,24 @@ def test_oxygen():
         w.collision_case(a, Pair(0.001, 0), u=1, v=0, available_o=0, **CASE)
 
 
+def test_certified_single_phase():
+    d = np.array([[0.05, 0], [0, 0.03]])
+    q = np.ones_like(d)
+    with pytest.raises(ValueError):
+        solve_ratios(d, q, 0)
+    with pytest.raises(ValueError):
+        solve_ratios(d, q, 1e-30, phase="silicate_only")
+    metal, sil, steps = solve_ratios(d, q, 0, phase="silicate_only", dual=True)
+    assert steps == 0 and (metal == 0).all() and (sil == 1).all()
+    row = {"local_" + k: float(k in w.MANTLE) for k in w.CORE + w.MANTLE}
+    with pytest.raises(ValueError):
+        w.audit(row)
+    row["phase"] = "silicate_only"
+    assert w.audit(row)["W_status"] == "blocked"
+    with pytest.raises(ValueError):
+        w.audit(row | {"local_Fe": 1e-30})
+
+
 def test_tihf_iteration():
     d = np.array([[0.05, 0], [0, 0.03]])
     q = np.array([[0.02, 0.07], [0.02, 0.07]])
@@ -163,6 +181,26 @@ def test_tihf_iteration():
 def test_history(goal, events, eligible):
     h, m = replay_tihfw(ROOT, goal, development=True)
     assert len(h) == events and h.W_delta_logKD.count() == eligible
+    single = h[h.phase == "silicate_only"]
+    lines = {4189: [5267], 2768: [5551, 5770, 5780], 4755: [5277, 5529]}
+    assert list(single.key) == [f"line-{i}" for i in lines[goal]]
+    assert single.native_ratio.eq(0).all() and single.iterations.eq(0).all()
+    assert (
+        single[
+            [
+                "X_Fe",
+                "X_Si",
+                "X_O",
+                "IW_X",
+                "log_gamma_Fe",
+                "log_gamma_W",
+                "W_delta_logKD",
+            ]
+        ]
+        .isna()
+        .all()
+        .all()
+    )
     assert h.max_balance.max() <= 1e-12
     assert (h.W_status == "blocked").all() and h.Jennings_flags.str.contains(
         "missing_Na2O"
@@ -186,6 +224,18 @@ def test_history(goal, events, eligible):
         )
     # Independent reverse weighting of frozen carrier amounts for each fixed-D case.
     events = pd.read_csv(DOC / "M1.7_coupling/M1.7.3_events.csv").set_index("raw_line")
+    cols = [k for k in h if k.endswith("_core_mol") and "_max_" not in k]
+    active = {}
+    for _, row in h.iterrows():
+        if row.kind != "initial":
+            event = events.loc[int(row.key.split("-")[1])]
+            impactor = active.pop(event.impactor)
+            if row.phase == "silicate_only":
+                locked = active[row.target] + (1 - event.impactor_core) * impactor
+                np.testing.assert_allclose(
+                    row[cols].to_numpy(float), locked, rtol=1e-12, atol=0
+                )
+        active[row.target] = row[cols].to_numpy(float)
     for r in m.query(
         "comparison=='D0_vs_finite_fixed' and snapshot=='end'"
     ).itertuples():

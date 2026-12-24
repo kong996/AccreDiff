@@ -24,7 +24,7 @@ def test_opt_in():
 @pytest.mark.parametrize(
     "goal,n,b", [(4189, 1052, 159), (2768, 444, 94), (4755, 101, 32)]
 )
-def test_history(goal, n, b):
+def test_history(goal, n, b, inventory_reference):
     events, rows, stages = trace_nico(ROOT, goal, development=True)
     end = rows[rows.snapshot == "end"]
     assert end.origin.nunique() == n and end.join_index.nunique() == b
@@ -62,11 +62,15 @@ def test_history(goal, n, b):
         if goal == 4189:
             pilot = pd.read_csv(DOC / "Stage_A_acceptance/4189_pilot.csv")
             expected = pilot[pilot.element == el].set_index("zone")
+            _, leaves = inventory_reference(goal, el)
+            by_zone = leaves.groupby("zone")[["bulk", "mantle", "share"]].sum()
+            expected["retention"] = by_zone.mantle / by_zone.bulk
+            expected["mantle_share"] = by_zone.share
             actual = metrics(src, ["zone"]).set_index("zone")
             for k in ("retention", "bulk_share", "mantle_share"):
                 assert (actual[k] - expected[k]).abs().max() < 1e-10
     ni = rows[rows.element == "Ni"]
-    snap = read("M1.7.5_snapshots.csv")
+    snap, leaves = inventory_reference(goal, "Ni")
     for r in snap[snap.goal == goal].itertuples():
         part = ni[ni.snapshot == r.snapshot]
         assert abs(part.observation_Myr.iloc[0] - r.time_Myr) < 1e-10
@@ -83,13 +87,34 @@ def test_history(goal, n, b):
             )
     batch = read("M1.7.5_batches.csv")
     actual = ni[ni.snapshot == "end"].groupby("join_index").mantle_share.sum()
-    expected = batch[batch.goal == goal].set_index("main_event").final_mantle_Ni_share
+    intervals = batch[batch.goal == goal].set_index("main_event")
+    expected = leaves.groupby("join_index").share.sum()
+    assert expected.index.equals(intervals.index)
     assert (
         actual.index.equals(expected.index) and (actual - expected).abs().max() < 1e-10
     )
     ref = read("M1.7.5_stages.csv")
     actual = stages[stages.element == "Ni"].set_index(["scheme", "group"])
     expected = ref[ref.goal == goal].set_index(["scheme", "group"])
+    for scheme, group in expected.index:
+        if scheme == "LGI":
+            j = snap.set_index("snapshot").at["pre", "main_event"]
+            idx = intervals.index
+            weights = {"pre": idx < j, "LGI": idx == j, "post": idx > j}[group]
+        else:
+            lo, hi = {
+                "I": (0, 0.6),
+                "II": (0.6, 0.995),
+                "III": (0.995, 1),
+                "IIa": (0.6, 0.9),
+                "IIb": (0.9, 0.995),
+            }[group]
+            weights = (
+                intervals.x_post.clip(lo, hi) - intervals.x_pre.clip(lo, hi)
+            ) / intervals.mass_share
+        expected.at[(scheme, group), "final_mantle_Ni_share"] = (
+            leaves.groupby("join_index").share.sum() * weights
+        ).sum()
     assert actual.index.equals(expected.index)
     assert (actual.mantle_share - expected.final_mantle_Ni_share).abs().max() < 1e-10
     assert (actual.mass_share - expected.mass_share).abs().max() < 1e-10

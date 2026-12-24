@@ -19,12 +19,14 @@ def _experiment(root, goal, recipe, coefficients):
     defaults = KDCalculator()
     standard = {el: defaults.params[el] for el in ("Ni", "Co")}
     params = {el: calc.params[el] for el in standard}
-    version = "Ni-native/Co-Fischer2017-M01-M02-v1.0.0"
+    version = "Ni-native/Co-Fischer2017-M01-M02-v2.0.0"
     if standard != params:
         version = "experiment:" + json.dumps(params, sort_keys=True, allow_nan=False)
     digest = sha256(
         json.dumps(
-            [int(goal), recipe, params], sort_keys=True, allow_nan=False
+            ["equilibrium-v2", int(goal), recipe, params],
+            sort_keys=True,
+            allow_nan=False,
         ).encode()
     )
     tables = Path(root) / "examples/quickstart/Tables"
@@ -164,11 +166,16 @@ def trace_nico(
     history = history.assign(**meta, approved=False)
     events = versions(history, goal, complete=final is not None)
     # Propagate the diagnostic along actual ancestry, not by chronological row.
+    single = {}
     flagged = {}
     for event in events.itertuples():
+        single[event.key] = event.phase == "silicate_only" or any(
+            single[k] for k in event.parents
+        )
         flagged[event.key] = event.oxygen_floor or any(
             flagged[k] for k in event.parents
         )
+    events["silicate_only_history"] = events.key.map(single)
     events["oxygen_floor_history"] = events.key.map(flagged)
     if final is None:
         # No unique terminal body yet. Do not infer final contributions.
@@ -200,6 +207,7 @@ def trace_nico(
                 element=el,
                 status=r[el + "_status"],
                 oxygen_floor_history=r.oxygen_floor_history,
+                silicate_only_history=r.silicate_only_history,
                 snapshot=label,
                 reason=str(tuple(x for x in r.blocked if x[0] == el)),
             )
